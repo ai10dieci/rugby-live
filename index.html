@@ -232,6 +232,8 @@ body.spec .log .del{display:none}
 body.charts #charts{display:block}
 body.charts .board,body.charts main,body.charts #home{display:none}
 .ch{background:radial-gradient(circle at 88% 0,rgba(200,243,29,.16),transparent 55%),linear-gradient(180deg,#191c25,#0c0e13);color:var(--chalk);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px))}
+.chb{display:flex;justify-content:space-between;gap:8px}.cb.pdfb{background:var(--acc);color:var(--onacc);font-weight:700}
+.more{margin-top:10px}.more summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--mute)}
 .ch h1{margin:4px 0 0;font:700 34px/1 "Barlow Condensed",sans-serif}
 .ch p{margin:4px 0 0;opacity:.9;font-weight:500}
 .cb{border:0;background:rgba(255,255,255,.14);color:var(--chalk);border-radius:12px;min-height:40px;padding:0 14px;font-weight:600;transition:transform .12s,background-color .12s}
@@ -298,6 +300,15 @@ body.charts .board,body.charts main,body.charts #home{display:none}
 .cc table{width:100%;border-collapse:collapse;font-size:14px}
 .cc th,.cc td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .cc th:first-child,.cc td:first-child{text-align:left}
+.dtw{overflow-x:auto;margin:0 -4px}
+.dt th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+.dt th.tgh{color:var(--ink);font-size:14px;font-weight:700;text-align:center;border-bottom:2px solid var(--line)}
+.dt td:first-child,.dt th:first-child{position:sticky;left:0;background:var(--panel);font-weight:600;min-width:120px}
+.dt td b{font-weight:700}.dt td small{display:block;font-size:11px;color:var(--mute)}
+.dt .tot{background:color-mix(in srgb,var(--track) 55%,transparent)}
+.dt td.ld.h{background:color-mix(in srgb,var(--Hm) 20%,var(--panel))}.dt td.ld.a{background:color-mix(in srgb,var(--Am) 20%,var(--panel))}.dt td.ld b{font-size:16px}
+.dt{max-width:880px}.dt td:not(:first-child),.dt tr:last-child th{width:1%;white-space:nowrap;padding-left:10px;padding-right:8px}.dt th.tgh .jsy{margin-right:5px}
+.dt tbody tr:not(.s):hover td{background:color-mix(in srgb,var(--track) 70%,transparent)}
 .cc tr.s td{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);text-align:left;padding-top:12px}
 .mg{flex:none;width:62px;border:1px solid var(--line);background:var(--panel);border-radius:16px;box-shadow:0 1px 2px var(--shc);display:grid;place-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink);transition:transform .12s,filter .12s}
 .mg svg{width:22px;height:22px;color:var(--ink)}
@@ -320,7 +331,7 @@ body.charts .board,body.charts main,body.charts #home{display:none}
 .spb .w:only-child,.spb .lo:only-child{border-radius:6px}
 .sp b{text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif}
 .sl{font-size:13px;color:var(--mute);margin-top:3px}
-.htop{display:flex;justify-content:flex-end;margin-bottom:10px}
+.htop{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}.htop .cb.acc{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .rc{display:grid;grid-template-rows:1fr 1fr;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .rc #undo{grid-column:1/-1}
 .ctl .rc button{align-self:stretch;min-height:44px}
@@ -463,7 +474,7 @@ const M=[
   foot:D=>two('Vinte',t=>frac(D,t,'low','lol')),rows:(H,D,f)=>{H.rat('Touche vinte','low','lol');H.num('Touche rubate',t=>C(D,other(t),'lol',f))}},
  {id:'foul',l:'Falli concessi',sec:'Disciplina',b:[['foul','Fallo','',1]],rows:(H,D,f)=>H.num('Falli concessi',t=>C(D,t,'foul',f))},
  {id:'cards',l:'Cartellini',sec:'Disciplina',b:[['yc','Giallo'],['rc','Rosso']],rows:(H,D,f)=>{H.num('Cartellini gialli',t=>C(D,t,'yc',f));H.num('Cartellini rossi',t=>C(D,t,'rc',f))}},
- {id:'z22',l:'Ingressi nei 22',sub:'avversari',sec:'Attacco nei 22',b:[['e22','Ingresso'],['x22','Uscita','',0,1]],
+ {id:'z22',adv:1,l:'Ingressi nei 22',sub:'avversari',sec:'Attacco nei 22',b:[['e22','Ingresso'],['x22','Uscita','',0,1]],
   foot:D=>two('Punti dai 22',t=>{const e=C(D,t,'e22');return `${D.p22[t][0]}${e?` · ${(D.p22[t][0]/e).toFixed(1)} a ingresso`:''}`}),
   rows:(H,D,f)=>{H.num('Ingressi nei 22',t=>C(D,t,'e22',f));H.num('Punti dai 22',t=>D.p22[t][f]);H.dec('Punti per ingresso',t=>{const e=C(D,t,'e22',f);return e?D.p22[t][f]/e:0})}},
  {id:'pos',adv:1,l:'Possesso',sub:'a tempo, tocca chi ha palla',sec:'Possesso e territorio',time:'pos',lab:'Ha palla',
@@ -522,7 +533,7 @@ function sample(){
   return {col:{...DEFCOL},n:{h:'Casa',a:'Ospiti'},ev,nid:ev.length+1,c:{h:1,b:[31*60+20,0],at:null},mods:[...BASE],sample:true};
 }
 function fresh(n,mods,col){return {col:col||{...DEFCOL},n:n||{h:'Casa',a:'Ospiti'},ev:[],nid:1,c:{h:1,b:[0,0],at:null},mods:mods||[...BASE],sample:false}}
-function save(){if(SPEC)return;schedulePub();scheduleSync();try{localStorage.setItem(KEY,JSON.stringify({v:2,noDemo:!!DB.noDemo,defMods:DB.defMods,items:DB.items.filter(i=>!i.draft)}))}catch(e){}}
+function save(){if(SPEC)return;schedulePub();scheduleSync();try{localStorage.setItem(KEY,JSON.stringify({v:2,noDemo:!!DB.noDemo,m22:1,defMods:DB.defMods,items:DB.items.filter(i=>!i.draft)}))}catch(e){}}
 /* Minimal QR encoder: byte mode, ECC level L or M, versions 1-10. Returns a boolean matrix. */
 function qrMatrix(text,lvl){
   const data=Array.from(new TextEncoder().encode(text));
@@ -765,16 +776,115 @@ function csvText(){
   for(const e of [...S.ev].sort((x,y)=>x.h-y.h||x.e-y.e||x.id-y.id)){run[e.t]+=K[e.k].p||0;L.push([e.h,q(minute(e.h,e.e)),q(tn(e.t)),q(K[e.k].l),run.h,run.a].join(';'))}
   return '\ufeff'+L.join('\r\n');
 }
+function pdfReport(){
+  const D=derive(),W=595,H=842,M=40,pages=[];let ops,y;
+  const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  const WA={0x2013:0x96,0x2014:0x97,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2026:0x85,0x20AC:0x80,0x2022:0x95};
+  const code=ch=>{const c=ch.charCodeAt(0);return WA[c]||(c>255?63:c)};
+  const enc=s=>{let o='';for(const ch of String(s)){const c=code(ch);o+=c===40||c===41||c===92?'\\'+String.fromCharCode(c):c<32||c>126?'\\'+c.toString(8).padStart(3,'0'):String.fromCharCode(c)}return o};
+  const tw=(s,sz,b)=>{let w=0;for(const ch of String(s)){const c=ch.charCodeAt(0),t=b?HB:HW;w+=c>=32&&c<=126?t[c-32]:c===0xB0?400:c===0xB7?278:556}return w*sz/1000};
+  const fit=(s,sz,b,max)=>{s=String(s);if(tw(s,sz,b)<=max)return s;while(s.length>1&&tw(s+'…',sz,b)>max)s=s.slice(0,-1);return s+'…'};
+  const n=v=>(+v).toFixed(2),C3=hex=>{const x=parseInt(String(hex).slice(1),16);return [(x>>16&255)/255,(x>>8&255)/255,(x&255)/255]};
+  const rgb=(c,st)=>`${n(c[0])} ${n(c[1])} ${n(c[2])} ${st?'RG':'rg'}`;
+  const INK=[.07,.08,.11],MUTE=[.36,.39,.45],LINE=[.86,.88,.91],TRACK=[.91,.92,.94],WHITE=[1,1,1],DARK=[.07,.08,.1],LIME=[.78,.95,.11];
+  const TC={h:C3(okc(S.col.h,DEFCOL.h)),a:C3(okc(S.col.a,DEFCOL.a))};
+  const light=c=>.2126*c[0]+.7152*c[1]+.0722*c[2]>.8;
+  const text=(s,x,yy,sz,o={})=>{const w=tw(s,sz,o.b),xx=o.al==='c'?x-w/2:o.al==='r'?x-w:x;ops.push(`BT ${rgb(o.c||INK)} /${o.b?'F2':'F1'} ${sz} Tf ${n(xx)} ${n(yy)} Td (${enc(s)}) Tj ET`)};
+  const rect=(x,yy,w,h,c,st)=>{if(w<=0||h<=0)return;ops.push(`${rgb(c)} ${n(x)} ${n(yy)} ${n(w)} ${n(h)} re f`);if(st)ops.push(`${rgb(st,1)} 0.7 w ${n(x)} ${n(yy)} ${n(w)} ${n(h)} re S`)};
+  const ln=(x1,y1,x2,y2,c,w)=>ops.push(`${rgb(c,1)} ${n(w||.6)} w ${n(x1)} ${n(y1)} m ${n(x2)} ${n(y2)} l S`);
+  const tbox=(t,x,yy,s)=>rect(x,yy,s,s,TC[t],light(TC[t])?MUTE:null);
+  const newPage=()=>{ops=[];pages.push(ops);y=H-M};
+  const need=h=>{if(y-h<M+24){newPage();y-=6}};
+  const nm=t=>tn(t),date=fmtDate(CUR.at);
+  // header
+  newPage();
+  rect(0,H-150,W,150,DARK);rect(0,H-150,W,3,LIME);
+  text('REPORT PARTITA',M,H-36,9,{b:1,c:LIME});text(date+(CUR.demo?' · esempio':''),W-M,H-36,9,{c:[.75,.78,.84],al:'r'});
+  tbox('h',M,H-62,11);text(fit(nm('h'),15,1,200),M+17,H-61,15,{b:1,c:WHITE});
+  tbox('a',W-M-11,H-62,11);text(fit(nm('a'),15,1,200),W-M-17,H-61,15,{b:1,c:WHITE,al:'r'});
+  text(String(D.pts.h[0]),M,H-118,52,{b:1,c:WHITE});text(String(D.pts.a[0]),W-M,H-118,52,{b:1,c:WHITE,al:'r'});
+  text('–',W/2,H-110,30,{b:1,c:[.6,.63,.7],al:'c'});
+  text(`1° tempo ${D.pts.h[1]}–${D.pts.a[1]}   ·   2° tempo ${D.pts.h[2]}–${D.pts.a[2]}`,W/2,H-136,10,{c:[.8,.82,.88],al:'c'});
+  y=H-180;
+  // score over time
+  const ev=scoreEvents();
+  if(ev.length){
+    const ch=150,x0=M+22,x1=W-M-100,top=y-18,bot=top-ch;
+    text('Andamento del punteggio',M,y,13,{b:1});
+    const endM=Math.max(40,...ev.map(e=>e.m),(S.c.h-1)*40+S.c.b[S.c.h-1]/60),xm=Math.max(S.c.h===2||ev.some(e=>e.h===2)?80:40,Math.ceil(endM/5)*5);
+    const fin={h:0,a:0};ev.forEach(e=>fin[e.t]+=e.p);const mx=Math.max(fin.h,fin.a),st=mx<=20?5:mx<=50?10:20,ym=Math.max(10,Math.ceil(mx/st)*st);
+    const X=m=>x0+m/xm*(x1-x0),Y=v=>bot+v/ym*ch;
+    for(let v=0;v<=ym;v+=st){ln(x0,Y(v),x1,Y(v),LINE,.5);text(String(v),x0-5,Y(v)-3,8,{c:MUTE,al:'r'})}
+    for(let m=0;m<=xm;m+=10)text(m+"'",X(m),bot-12,8,{c:MUTE,al:'c'});
+    if(xm>40){ln(X(40),bot,X(40),top,MUTE,.5);text('Intervallo',X(40),top+3,7,{c:MUTE,al:'c'})}
+    for(const t of ['h','a']){let cur=0,d=`${n(X(0))} ${n(Y(0))} m`;for(const e of ev)if(e.t===t){cur+=e.p;d+=` ${n(X(e.m))} ${n(Y(cur-e.p))} l ${n(X(e.m))} ${n(Y(cur))} l`}d+=` ${n(X(xm))} ${n(Y(cur))} l`;
+      if(light(TC[t]))ops.push(`${rgb(MUTE,1)} 3.4 w 1 j ${d} S`);ops.push(`${rgb(TC[t],1)} 2 w 1 j ${d} S`)}
+    const ly={h:Y(fin.h)-3,a:Y(fin.a)-3};if(Math.abs(ly.h-ly.a)<11){if(fin.h>=fin.a){ly.h+=5;ly.a-=6}else{ly.a+=5;ly.h-=6}}
+    for(const t of ['h','a'])text(`${fin[t]} ${fit(nm(t),9,1,80)}`,x1+5,ly[t],9,{b:1});
+    y=bot-34;
+  }
+  // stats by section
+  const R=rows(D,0),zero=x=>x[2]===0&&/^(0|–|0\.0|0 m)$/.test(String(x[0]));
+  const secs=[];let cs=null;for(const r of R){if(r.s){cs={s:r.s,r:[]};secs.push(cs)}else if(cs&&r.l!=='Punti'&&!(zero(r.h)&&zero(r.a)))cs.r.push(r)}
+  const GW=(W-2*M-24)/2,big=x=>/%$/.test(x[1])?[x[1],x[0]]:[x[0],x[1]];let yc=[y,y];
+  for(const c of secs){if(!c.r.length)continue;
+    const h=24+c.r.length*31+12;let ci=yc[0]>=yc[1]?0:1;
+    if(yc[ci]-h<M+24){const o=1-ci;if(yc[o]-h>=M+24)ci=o;else{newPage();yc=[y,y];ci=0}}
+    y=yc[ci];const L=M+ci*(GW+24),R2=L+GW,cx=L+GW/2,half=GW/2-3;
+    text(c.s,L,y,12,{b:1});y-=7;ln(L,y,R2,y,LINE,.6);y-=5;
+    for(const r of c.r){
+      const pct=[r.h[0],r.h[1],r.a[0],r.a[1]].some(v=>/%$/.test(v));
+      const [hm,hs]=big(r.h),[am,as]=big(r.a);
+      text(hm,L,y-12,12,{b:1});if(hs)text(hs,L+tw(hm,12,1)+3,y-12,7,{c:MUTE});
+      text(am,R2,y-12,12,{b:1,al:'r'});if(as)text(as,R2-tw(am,12,1)-3,y-12,7,{c:MUTE,al:'r'});
+      text(fit(r.l,9,0,GW-110),cx,y-11,9,{al:'c'});
+      const by=y-22;if(pct){rect(cx-3-half,by,half,5,TRACK);rect(cx+3,by,half,5,TRACK)}
+      const hw=half*Math.max(0,Math.min(1,r.h[2])),aw=half*Math.max(0,Math.min(1,r.a[2]));
+      rect(cx-3-hw,by,hw,5,TC.h,light(TC.h)?MUTE:null);rect(cx+3,by,aw,5,TC.a,light(TC.a)?MUTE:null);
+      y-=31}
+    yc[ci]=y-12}
+  y=Math.min(...yc);
+  // timeline
+  const sorted=[...S.ev].filter(visEv).sort((a,b)=>a.h-b.h||a.e-b.e||a.id-b.id),run={h:0,a:0};
+  if(sorted.length){
+    newPage();text('Cronaca',M,y,16,{b:1});text('Ogni evento registrato, con il minuto di gioco: utile per ritrovarlo nel video.',M,y-14,9,{c:MUTE});y-=34;
+    const hdr=()=>{text('MIN',M+6,y,8,{b:1,c:MUTE});text('SQUADRA',M+56,y,8,{b:1,c:MUTE});text('EVENTO',M+250,y,8,{b:1,c:MUTE});text('PUNTEGGIO',W-M-6,y,8,{b:1,c:MUTE,al:'r'});y-=6;ln(M,y,W-M,y,LINE,.6);y-=14};
+    hdr();let i=0;
+    for(const e of sorted){if(y<M+30){newPage();hdr()}
+      const p=K[e.k].p;if(p)run[e.t]+=p;
+      if(i++%2)rect(M,y-4,W-2*M,16,[.965,.97,.975]);
+      text(minute(e.h,e.e),M+6,y,10,{b:1});tbox(e.t,M+56,y-1,8);text(fit(nm(e.t),10,0,170),M+68,y,10);
+      text(fit(K[e.k].l,10,!!p,200),M+250,y,10,{b:!!p});if(p)text(`${run.h}–${run.a}`,W-M-6,y,10,{b:1,al:'r'});
+      y-=16}
+  }
+  // footers + assemble
+  pages.forEach((o,k)=>{ops=o;ln(M,M-4,W-M,M-4,LINE,.5);text(`${nm('h')} ${D.pts.h[0]}–${D.pts.a[0]} ${nm('a')} · ${date}`,M,M-16,8,{c:MUTE});text(`Pagina ${k+1} di ${pages.length}`,W-M,M-16,8,{c:MUTE,al:'r'})});
+  const objs=[];const add=s=>{objs.push(s);return objs.length};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];for(const o of pages){const st=o.join('\n');const c=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`))}
+  objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];
+  objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u;
+}
 function exportSheet(){
   sheet(`<h2>Esporta partita</h2>
-  ${DL?`<div class="r" style="margin-top:0"><button class="pri" data-a="exptxt">Salva riepilogo (.txt)</button><button data-a="expcsv">Salva eventi (.csv)</button></div>`:''}
-  <div class="r"${DL?'':' style="margin-top:0"'}><button data-a="copy">Copia riepilogo</button><button data-a="copycsv">Copia eventi</button></div>
+  <p style="margin-top:0">Il report PDF contiene risultato, andamento del punteggio, tutte le statistiche e la cronaca con i minuti: pronto da condividere con la squadra per la video analisi.</p>
+  <div class="r"><button class="pri" data-a="exppdf">Scarica report PDF</button></div>
+  <details class="more"><summary>Altri formati</summary>
+  ${DL?`<div class="r"><button data-a="exptxt">Salva riepilogo (.txt)</button><button data-a="expcsv">Salva eventi (.csv)</button></div>`:''}
+  <div class="r"><button data-a="copy">Copia riepilogo</button><button data-a="copycsv">Copia eventi</button></div>
   <textarea id="copyTx" hidden readonly></textarea>
-  <p>Il file .csv si apre in Excel o Fogli, con una riga per ogni evento.</p>
+  <p>Il file .csv si apre in Excel o Fogli, con una riga per ogni evento.</p></details>
   <div class="r"><button data-a="cancel">Chiudi</button></div>`);
 }
 function copyOut(b,tx){const ta=$('copyTx');ta.value=tx;Promise.resolve().then(()=>navigator.clipboard.writeText(tx)).then(()=>{b.textContent='Copiato'}).catch(()=>{ta.hidden=false;ta.select()})}
 async function saveFile(b,name,data){
+  if(!DL){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.pdf')?'application/pdf':'text/plain'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);b.textContent='Scaricato'}catch(e){b.textContent='Non riuscito'}return}
   try{await DL.save({filename:name,data});b.textContent='Salvato'}
   catch(e){if(e&&e.code==='declined')return;b.textContent='Non riuscito: usa Copia'}
 }
@@ -794,9 +904,9 @@ function openSettings(){
   sheet(`<h2>Menu</h2>
   <h3 style="margin-top:0">Statistiche per le nuove partite</h3>
   <p>Queste sono le statistiche attive quando inizi una nuova partita. Potrai comunque cambiarle partita per partita.</p>
-  <div class="r" style="margin-top:6px"><button data-a="dbase">Versione base</button><button data-a="dall">Versione avanzata</button></div>
-  <h3>Base</h3>${M.filter(m=>!m.adv).map(sw).join('')}
-  <h3>Avanzate</h3>${M.filter(m=>m.adv).map(sw).join('')}
+  <div class="r" style="margin-top:6px"><button data-a="dbase">Basic stats</button><button data-a="dall">Advanced stats</button></div>
+  <h3>Basic stats</h3>${M.filter(m=>!m.adv).map(sw).join('')}
+  <h3>Advanced stats</h3>${M.filter(m=>m.adv).map(sw).join('')}
   <h3>Club e diretta</h3>
   <div class="r" style="margin-top:6px"><button data-a="alogin">${FBUSER?'Account: '+esc(FBUSER.email||'')+(CLUBNAME?' · '+esc(CLUBNAME):''):'Accedi o registrati'}</button></div>
   <p>Le partite sono salvate su questo telefono: le ritrovi nella home anche dopo aver chiuso la pagina.</p>
@@ -806,10 +916,10 @@ function setDef(list){DB.defMods=ALL.filter(id=>list.includes(id));save()}
 function openMods(){
   const sw=m=>`<label class="sw"><span>${m.l}${m.sub?`<small>${m.sub}</small>`:''}</span><input type="checkbox" data-mod="${m.id}"${on(m.id)?' checked':''}></label>`;
   sheet(`<h2>Statistiche da registrare</h2>
-  <div class="r" style="margin-top:0"><button data-a="pbase">Versione base</button><button data-a="pall">Versione avanzata</button></div>
+  <div class="r" style="margin-top:0"><button data-a="pbase">Basic stats</button><button data-a="pall">Advanced stats</button></div>
   <p>Spegnere una statistica la nasconde soltanto: i dati già registrati restano e tornano se la riaccendi.</p>
-  <h3>Base</h3>${M.filter(m=>!m.adv).map(sw).join('')}
-  <h3>Avanzate</h3>${M.filter(m=>m.adv).map(sw).join('')}
+  <h3>Basic stats</h3>${M.filter(m=>!m.adv).map(sw).join('')}
+  <h3>Advanced stats</h3>${M.filter(m=>m.adv).map(sw).join('')}
   <div class="r"><button class="pri" data-a="done">Fatto</button></div>`);
 }
 function swatches(t){
@@ -1126,7 +1236,7 @@ function renderHome(){
     const sub=it.st==='live'?` · ${d.c.h===1?'1° tempo':'2° tempo'}, ${mmss((d.c.h-1)*2400+d.c.b[d.c.h-1])}`:'';
     return `<div class="mc"><button class="mo" data-open="${esc(it.id)}"><span class="mt"><span>${jsy(okc(c.h,DEFCOL.h))}${esc(n('h'))}</span><b>${D.pts.h[0]}</b>–<b>${D.pts.a[0]}</b><span>${jsy(okc(c.a,DEFCOL.a))}${esc(n('a'))}</span>${st}</span><span class="ms">${fmtDate(it.at)}${sub}${it.st==='live'?(roItem(it)?' · tocca per vedere':' · tocca per riprendere'):''}</span></button>${it.st==='done'?`<button class="mg" data-chart="${esc(it.id)}" aria-label="Grafici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Grafici</button>`:''}${roItem(it)?'':`<button class="mx" data-delm="${esc(it.id)}" aria-label="Elimina partita">×</button>`}</div>`};
   const live=its.filter(i=>i.st==='live'),done=its.filter(i=>i.st==='done');
-  $('home').innerHTML=`<div class="hbar"><div class="hin"><div class="htop"><button class="cb" data-a="hsettings">Menu</button></div><h1>Statistiche rugby</h1><p>Registra una partita in tempo reale e ritrovala qui con riepilogo ed esportazione.</p><button class="start" data-a="newm">Nuova partita</button></div></div>
+  $('home').innerHTML=`<div class="hbar"><div class="hin"><div class="htop">${window.FB_CONFIG?`<button class="cb${FBUSER?'':' acc'}" data-a="alogin">${FBUSER?'Account':'Accedi'}</button>`:''}<button class="cb" data-a="hsettings">Menu</button></div><h1>Statistiche rugby</h1><p>Registra una partita in tempo reale e ritrovala qui con riepilogo ed esportazione.</p><button class="start" data-a="newm">Nuova partita</button></div></div>
   <div class="hl"><div class="hin">${live.length?`<h2>In corso</h2><div class="mgrid">${live.map(card).join('')}</div>`:''}<h2>Partite salvate</h2>${done.length?`<div class="mgrid">${done.map(card).join('')}</div>`:'<p class="empty">Nessuna partita salvata. Quando ne concludi una la trovi qui.</p>'}</div></div>`;
 }
 
@@ -1230,10 +1340,12 @@ function renderCharts(){
   if(tm)cards.push(`<section class="cc"><h2>Possesso e territorio${one?` · ${nm}`:''}</h2><p class="cs">Quota di tempo con la palla e nella metà campo avversaria.</p>${tm}</section>`);
   }
   const R=rows(D,f),ix=one?(t1==='h'?'h':'a'):null;
-  const cell=(x)=>`${x[0]}${x[1]?' · '+x[1]:''}`;
-  const tb=R.length?`<section class="cc w"><details><summary>Tabella dei dati</summary><div style="overflow-x:auto"><table><thead><tr><th></th>${one?`<th>${nm}</th>`:`<th>${esc(tn('h'))}</th><th>${esc(tn('a'))}</th>`}</tr></thead><tbody>${R.map(r=>r.s?`<tr class="s"><td colspan="${one?2:3}">${r.s}</td></tr>`:`<tr><td>${r.l}</td>${one?`<td>${cell(r[ix])}</td>`:`<td>${cell(r.h)}</td><td>${cell(r.a)}</td>`}</tr>`).join('')}</tbody></table></div></details></section>`:'';
+  const R1=rows(D,1),R2=rows(D,2),R0=rows(D,0),TS=one?[t1]:['h','a'],HF=one||!matchMedia('(max-width:600px)').matches,NC=HF?3:1;
+  const cv=x=>{const p=/%$/.test(x[1]);const m=p?x[1]:x[0],sub=p?x[0]:x[1];return `<b>${m}</b>${sub?`<small>${sub}</small>`:''}`};
+  const lead=(r,t)=>!one&&r.h[2]!==r.a[2]&&r[t][2]>r[other(t)][2]&&!/^(Falli|Cartellini|Placcaggi mancati)/.test(r.l);
+  const tb=R0.length?`<section class="cc w"><details><summary>Tabella dei dati</summary><p class="cs">${HF?'Ogni statistica per tempo e in totale.':'Totali della partita. Gira il telefono per vedere anche il 1° e il 2° tempo.'}${one?'':' In evidenza chi ha fatto meglio.'}</p><div class="dtw"><table class="dt"><thead><tr><th rowspan="2"></th>${TS.map(t=>`<th colspan="${NC}" class="tgh">${jsy(`var(--${t.toUpperCase()})`)}${esc(tn(t))}</th>`).join('')}</tr><tr>${TS.map(()=>(HF?'<th>1°T</th><th>2°T</th>':'')+'<th class="tot">Tot</th>').join('')}</tr></thead><tbody>${R0.map((r,i)=>r.s?`<tr class="s"><td colspan="${1+NC*TS.length}">${r.s}</td></tr>`:`<tr><td>${r.l}</td>${TS.map(t=>`${HF?`<td>${cv(R1[i][t])}</td><td>${cv(R2[i][t])}</td>`:''}<td class="tot${lead(r,t)?' ld '+t:''}">${cv(r[t])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></section>`:'';
   const tbtn=(k,l)=>`<button data-cs="${k}" aria-pressed="${chs===k}">${k==='all'?'Entrambe':`${jsy(`var(--${k.toUpperCase()})`)}${esc(l)}`}</button>`;
-  $('charts').innerHTML=`<div class="ch"><div class="cin" style="max-width:960px;margin:0 auto"><button class="cb" data-a="chback">‹ Indietro</button><h1>Grafici</h1><p>${esc(tn('h'))} ${D.pts.h[0]}–${D.pts.a[0]} ${esc(tn('a'))} · ${fmtDate(CUR.at)}${CUR.demo?' · esempio':''}</p></div></div>
+  $('charts').innerHTML=`<div class="ch"><div class="cin" style="max-width:960px;margin:0 auto"><div class="chb"><button class="cb" data-a="chback">‹ Indietro</button><button class="cb pdfb" data-a="exppdf">Report PDF</button></div><h1>Grafici</h1><p>${esc(tn('h'))} ${D.pts.h[0]}–${D.pts.a[0]} ${esc(tn('a'))} · ${fmtDate(CUR.at)}${CUR.demo?' · esempio':''}</p></div></div>
   <div class="cwrap"><div class="cin" style="max-width:960px;margin:0 auto"><div class="seg tseg" role="group" aria-label="Squadra">${tbtn('all','')}${tbtn('h',tn('h'))}${tbtn('a',tn('a'))}</div><div class="seg">${['Partita','1° tempo','2° tempo'].map((l,i)=>`<button data-cf="${i}" aria-pressed="${i===f}">${l}</button>`).join('')}</div>
   <div class="mh">${['h','a'].map(t=>`<div class="${t}${one&&t!==t1?' dim':''}"><span>${jsy(`var(--${t.toUpperCase()})`)}${esc(tn(t))}</span><b>${D.pts[t][f]}</b></div>`).join('<em>–</em>')}<p class="mhs">${f?`Solo ${f}° tempo`:`1° tempo ${D.pts.h[1]}–${D.pts.a[1]} · 2° tempo ${D.pts.h[2]}–${D.pts.a[2]}`}</p></div>
   ${cards.length?`<div class="cg">${cards.join('')}${tb}</div>`:'<p class="empty">Nessun dato da mostrare: attiva qualche statistica e registra degli eventi.</p>'}</div></div>`;
@@ -1253,6 +1365,7 @@ function start(d){
   if(mm)SPEC=true;
   if(!SPEC){
     DB=loadDB();DB.items.forEach(i=>norm(i.d));
+    if(Array.isArray(DB.defMods)&&!DB.m22){const ob=[...BASE,'z22'];if(DB.defMods.length===ob.length&&ob.every(x=>DB.defMods.includes(x)))DB.defMods=[...BASE]}DB.m22=1;
     if(!Array.isArray(DB.defMods)){const l=DB.items.filter(i=>!i.demo).sort((a,b)=>b.at-a.at)[0];DB.defMods=l&&Array.isArray(l.d.mods)?[...l.d.mods]:[...BASE]}
     if(!DB.noDemo&&!DB.items.some(i=>i.demo))DB.items.push({id:'demo',at:Date.now(),st:'done',demo:true,d:sample()});
     save();
@@ -1306,6 +1419,7 @@ function start(d){
     if(a==='shstop')return stopShare(b);
     if(a==='shcopy')return copyOut(b,$('lnk').value.trim());
     if(a==='end')return ask('Concludere la partita? Verrà salvata nella home e non sarà più modificabile.','Concludi',endMatch);
+    if(a==='exppdf'){let d;try{d=pdfReport()}catch(e){b.textContent='Non riuscito';return}return saveFile(b,fname('pdf'),d)}
     if(a==='exptxt')return saveFile(b,fname('txt'),summaryText());
     if(a==='expcsv')return saveFile(b,fname('csv'),csvText());
     if(a==='copycsv')return copyOut(b,csvText());
@@ -1341,6 +1455,7 @@ function start(d){
   });
   const bd=document.querySelector('.board');try{new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',bd.offsetHeight+'px')).observe(bd)}catch(e){}
   WIDE.addEventListener?.('change',()=>{if(scr==='track')render()});
+  matchMedia('(max-width:600px)').addEventListener?.('change',()=>{if(scr==='charts')renderCharts()});
   $('menu').onclick=openMenu;
   $('endHalf').onclick=()=>{if(S.c.h===1)switchHalf();else ask('Terminare la partita? Verrà salvata nella home e non potrai più modificarla.','Fine partita',endMatch,'dan')};
   $('homeBtn').onclick=goHome;$('roExp').onclick=exportSheet;$('roShare').onclick=shareSheet;$('roCharts').onclick=()=>openCharts(CUR.id,'track');$('nH').onclick=$('nA').onclick=()=>openNames(false);$('qShare').onclick=quickShare;

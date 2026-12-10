@@ -19,12 +19,12 @@ async function user(name,w=390){
   return p;
 }
 const sheetTxt=async p=>(await p.innerText('#sheet')).replace(/\s*\n+\s*/g,' | ');
-async function login(p,email){await p.click('[data-a="hsettings"]');await p.click('[data-a="alogin"]');await p.fill('#lgE',email);await p.fill('#lgP','secret1');await p.click('[data-a="login"]');await p.waitForTimeout(1500)}
-async function account(p){await p.click('[data-a="hsettings"]');await p.click('[data-a="alogin"]');await p.waitForTimeout(400)}
+async function login(p,email){await p.click('.htop [data-a="alogin"]');await p.fill('#lgE',email);await p.fill('#lgP','secret1');await p.click('[data-a="login"]');await p.waitForTimeout(1500)}
+async function account(p){await p.click('.htop [data-a="alogin"]');await p.waitForTimeout(400)}
 const btn=(p,text)=>p.locator('#sheet button',{hasText:text}).first().click();
 const homeTxt=async p=>(await p.innerText('#home')).replace(/\s*\n+\s*/g,' | ');
 
-const ad=await user('ADMIN',1280);await login(ad,'admin@x.it');
+const ad=await user('ADMIN',1280);await ad.screenshot({path:'/tmp/home_btn.png',clip:{x:900,y:0,width:380,height:120}});await login(ad,'admin@x.it');
 console.log('after login sheet:',await ad.evaluate(()=>document.getElementById('ov').className+' '+document.getElementById('sheet').innerText.replace(/\n+/g,' | ').slice(0,400)));await ad.evaluate(()=>closeSheet&&0).catch(()=>{});
 await account(ad);console.log('ADMIN acct:',await sheetTxt(ad));
 await btn(ad,'Gestisci i club');await ad.waitForTimeout(500);await ad.fill('#clN','Club Test');await btn(ad,'Crea club');await ad.waitForTimeout(800);

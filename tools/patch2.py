@@ -36,3 +36,11 @@ rep("if(it.live&&DBH)DBH.doc('live/'+it.live).delete().catch(()=>{});","if(it.li
 rep("CUR.demo?'Esempio':'Partita conclusa'","CUR.demo?'Esempio':CUR.st==='live'?'Partita in corso · sola lettura':'Partita conclusa'")
 open(p,'w').write(s)
 print('ok2')
+s=open(p).read()
+def rep2(x,y):
+    global s
+    assert s.count(x)==1,(s.count(x),x);s=s.replace(x,y)
+rep2('<div class="htop"><button class="cb" data-a="hsettings">Menu</button></div>','<div class="htop">${window.FB_CONFIG?`<button class="cb${FBUSER?\'\':\' acc\'}" data-a="alogin">${FBUSER?\'Account\':\'Accedi\'}</button>`:\'\'}<button class="cb" data-a="hsettings">Menu</button></div>')
+rep2('.htop{display:flex;justify-content:flex-end;margin-bottom:10px}','.htop{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}.htop .cb.acc{background:var(--acc);color:var(--onacc);border-color:var(--acc)}')
+open(p,'w').write(s)
+print('ok3')
