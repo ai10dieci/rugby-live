@@ -4,12 +4,12 @@ Web app da telefono per registrare le statistiche di squadra di una partita di r
 
 - `index.html`: tutta l'app (dati della partita salvati sul telefono, in localStorage).
 - `config.js`: configurazione web di Firebase. Se è `null` l'app funziona solo in locale, senza diretta.
-- `database.rules.json`: regole del Realtime Database. Tutti leggono le dirette, scrive solo un analista abilitato.
+- `database.rules.json`: regole del Realtime Database. Tutti leggono le dirette, scrive solo un membro di un club (Head coach o Staff).
 - `.github/workflows/pages.yml`: a ogni push su `main` il sito viene pubblicato su GitHub Pages.
 
 ## Come funziona la diretta
 
-1. L'analista accede dal Menu della home (Accesso analista) con email e password.
+1. Si accede con il pulsante Accedi accanto a Menu, con email e password.
 2. Nella partita: Impostazioni partita > Condividi live > Avvia condivisione. Compaiono link e QR.
 3. Il pubblico apre `.../#live-<codice>`: nessun account, sola lettura, aggiornamento in tempo reale.
    Se il database è pieno (oltre 100 collegati in tempo reale nel piano gratuito), la pagina passa da sola a un aggiornamento ogni 10 secondi.
@@ -17,9 +17,8 @@ Web app da telefono per registrare le statistiche di squadra di una partita di r
 ## Club e accessi
 
 - **Amministratore**: crea i club (Menu > Account > Gestisci i club), nomina i responsabili e vede tutto. Si abilita dalla console Firebase con `admins/<UID>` = `true`.
-- **Responsabile** di un club: approva chi chiede di entrare nel suo club come Staff o Analista, cambia ruolo o rimuove i membri.
-- **Analista**: registra le partite del club (salvate online in `matches/<club>`) e avvia la diretta.
-- **Staff**: vede tutte le partite del club, in sola lettura.
+- **Head coach** di un club (ruolo `manager`): registra le partite e approva chi chiede di entrare nel suo club come Staff, oppure lo rimuove. Lo nomina l'amministratore, anche approvando una richiesta "Il mio club non c'è" (`clubreq/<uid>`).
+- **Staff**: registra le partite del club (salvate online in `matches/<club>`) e avvia la diretta.
 - **Pubblico**: nessun account, solo il link o il QR della diretta.
 - Chi si registra sceglie il club e resta in attesa di approvazione. All'uscita le partite del club vengono tolte dal dispositivo.
 

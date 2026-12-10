@@ -6,7 +6,7 @@ const FBDIR=process.env.HOME+'/emu/node_modules/firebase/';
 const AUTH='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake';
 const mk=async e=>(await (await fetch(AUTH,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:e,password:'secret1',returnSecureToken:true})})).json()).localId;
 await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-rugby/accounts',{method:'DELETE'});await fetch('http://127.0.0.1:9000/.json?ns=demo-rugby',{method:'PUT',headers:{Authorization:'Bearer owner'},body:'null'});
-const ADM=await mk('admin@x.it');await mk('an@x.it');await mk('st@x.it');
+const ADM=await mk('admin@x.it');await mk('an@x.it');await mk('st@x.it');await mk('coach@x.it');
 await fetch(`http://127.0.0.1:9000/admins/${ADM}.json?ns=demo-rugby`,{method:'PUT',headers:{Authorization:'Bearer owner'},body:'true'});
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
 const errs=[];
@@ -31,12 +31,12 @@ await btn(ad,'Gestisci i club');await ad.waitForTimeout(500);await ad.fill('#clN
 await btn(ad,'Entra in questo club');await ad.waitForTimeout(1200);console.log('ADMIN club:',await sheetTxt(ad));
 
 const an=await user('ANALYST');await login(an,'an@x.it');await an.waitForTimeout(500);console.log('AN pick:',await sheetTxt(an));
-await btn(an,'Club Test');await an.waitForTimeout(1200);console.log('AN pending:',await sheetTxt(an));
-const st=await user('STAFF');await login(st,'st@x.it');await st.waitForTimeout(500);await btn(st,'Club Test');await st.waitForTimeout(1000);
+await btn(an,'Club Test');await an.waitForTimeout(500);await btn(an,'Staff');await an.waitForTimeout(1200);console.log('AN pending:',await sheetTxt(an));
+const st=await user('STAFF');await login(st,'st@x.it');await st.waitForTimeout(500);await btn(st,'Club Test');await st.waitForTimeout(500);await btn(st,'Staff');await st.waitForTimeout(1000);
 
 await ad.click('[data-a="cancel"]');await account(ad);await btn(ad,'Gestisci i club');await ad.waitForTimeout(500);await btn(ad,'Club Test');await ad.waitForTimeout(800);
 console.log('ADMIN requests:',await sheetTxt(ad));
-await ad.locator('.adr',{hasText:'an@x.it'}).locator('button',{hasText:'Analista'}).click();await ad.waitForTimeout(800);
+console.log('ADMIN header:',await ad.innerText('.htop').catch(()=>''));await ad.locator('.adr',{hasText:'an@x.it'}).locator('button',{hasText:'Staff'}).click();await ad.waitForTimeout(800);
 await ad.locator('.adr',{hasText:'st@x.it'}).locator('button',{hasText:'Staff'}).click();await ad.waitForTimeout(800);
 console.log('ADMIN members:',await sheetTxt(ad));await ad.screenshot({path:'/tmp/club_admin.png'});
 
@@ -64,4 +64,11 @@ await account(st);await btn(st,'Esci');await st.waitForTimeout(1200);console.log
 // analyst deletes match
 await an.locator('#home .mc',{hasText:'Leoni'}).locator('.mx').click();await an.waitForTimeout(300);await an.click('#sheet [data-a="ok"]');await an.waitForTimeout(2500);
 console.log('ADMIN home after delete:',await homeTxt(ad));
+// coach asks for a new club
+const co=await user('COACH');await login(co,'coach@x.it');await co.waitForTimeout(500);await btn(co,"Il mio club non c'è");await co.fill('#crN','Rho Test');await btn(co,'Invia richiesta');await co.waitForTimeout(1200);
+console.log('COACH pending:',await sheetTxt(co));
+await ad.waitForTimeout(800);console.log('ADMIN header badge:',(await ad.innerText('.htop')).replace(/\n/g,' '));
+await account(ad);await btn(ad,'Gestisci i club');await ad.waitForTimeout(800);console.log('ADMIN clubs:',await sheetTxt(ad));
+await ad.locator('[data-mkclub]').click();await ad.waitForTimeout(1500);console.log('ADMIN clubs after:',await sheetTxt(ad));
+await btn(co,'Controlla di nuovo');await co.waitForTimeout(1200);console.log('COACH acct:',await sheetTxt(co));
 console.log('ERR',errs);await b.close();

@@ -21,12 +21,22 @@
         ".validate": "!newData.exists() || (newData.child('email').isString() && newData.child('email').val().length < 200 && newData.child('at').isNumber() && (!newData.child('club').exists() || root.child('clubs').child(newData.child('club').val()).exists()))"
       }
     },
+    "clubreq": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 50 && newData.child('email').isString() && newData.child('at').isNumber())"
+      }
+    },
     "requests": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$cid": {
         ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('members').child($cid).child(auth.uid).child('role').val() === 'manager')",
         "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
           ".write": "auth != null && ((auth.uid === $uid && !root.child('members').child($cid).child($uid).exists()) || root.child('admins').child(auth.uid).val() === true || root.child('members').child($cid).child(auth.uid).child('role').val() === 'manager')",
-          ".validate": "!newData.exists() || (root.child('clubs').child($cid).exists() && newData.child('email').isString() && newData.child('email').val().length < 200 && newData.child('at').isNumber())"
+          ".validate": "!newData.exists() || (root.child('clubs').child($cid).exists() && newData.child('email').isString() && newData.child('email').val().length < 200 && newData.child('at').isNumber() && (!newData.child('role').exists() || newData.child('role').val() === 'staff' || newData.child('role').val() === 'manager'))"
         }
       }
     },
@@ -36,7 +46,7 @@
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
           ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('members').child($cid).child(auth.uid).child('role').val() === 'manager' && auth.uid !== $uid && data.child('role').val() !== 'manager' && newData.child('role').val() !== 'manager'))",
-          ".validate": "!newData.exists() || ((newData.child('role').val() === 'staff' || newData.child('role').val() === 'analyst' || newData.child('role').val() === 'manager') && newData.child('email').isString())"
+          ".validate": "!newData.exists() || ((newData.child('role').val() === 'staff' || newData.child('role').val() === 'manager') && newData.child('email').isString())"
         }
       }
     },
@@ -44,7 +54,7 @@
       "$cid": {
         ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('members').child($cid).child(auth.uid).exists())",
         "$mid": {
-          ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('members').child($cid).child(auth.uid).child('role').val() === 'analyst' || root.child('members').child($cid).child(auth.uid).child('role').val() === 'manager'))",
+          ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('members').child($cid).child(auth.uid).child('role').val() === 'staff' || root.child('members').child($cid).child(auth.uid).child('role').val() === 'analyst' || root.child('members').child($cid).child(auth.uid).child('role').val() === 'manager'))",
           ".validate": "!newData.exists() || (newData.child('s').isString() && newData.child('s').val().length < 900000 && newData.child('upd').isNumber() && newData.child('owner').isString())"
         }
       }
@@ -52,7 +62,7 @@
     "live": {
       "$code": {
         ".read": true,
-        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || ((!data.exists() || data.child('owner').val() === auth.uid) && ((newData.exists() && (root.child('members').child(newData.child('club').val()).child(auth.uid).child('role').val() === 'analyst' || root.child('members').child(newData.child('club').val()).child(auth.uid).child('role').val() === 'manager')) || (!newData.exists() && (root.child('members').child(data.child('club').val()).child(auth.uid).child('role').val() === 'analyst' || root.child('members').child(data.child('club').val()).child(auth.uid).child('role').val() === 'manager')))))",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || ((!data.exists() || data.child('owner').val() === auth.uid) && ((newData.exists() && (root.child('members').child(newData.child('club').val()).child(auth.uid).child('role').val() === 'staff' || root.child('members').child(newData.child('club').val()).child(auth.uid).child('role').val() === 'analyst' || root.child('members').child(newData.child('club').val()).child(auth.uid).child('role').val() === 'manager')) || (!newData.exists() && (root.child('members').child(data.child('club').val()).child(auth.uid).child('role').val() === 'staff' || root.child('members').child(data.child('club').val()).child(auth.uid).child('role').val() === 'analyst' || root.child('members').child(data.child('club').val()).child(auth.uid).child('role').val() === 'manager')))))",
         ".validate": "!newData.exists() || (newData.child('owner').val() === auth.uid && newData.child('s').isString() && newData.child('s').val().length < 500000 && newData.child('upd').isNumber())"
       }
     }

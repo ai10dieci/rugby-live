@@ -14,8 +14,13 @@ rep("    if(a==='login')return doLogin(b);","""    if(a==='login')return doLogin
     if(a==='clubs')return clubsSheet();
     if(a==='newclub')return newClub();
     if(a==='upload')return uploadLocal();
-    if(a==='pickclub')return pickClubSheet();""")
-rep("    if(b.dataset.cs){","""    if(b.dataset.pick)return pickClub(b.dataset.pick);
+    if(a==='pickclub')return pickClubSheet();
+    if(a==='newclubreq')return newClubReqSheet();
+    if(a==='sendclubreq')return sendClubReq();""")
+rep("    if(b.dataset.cs){","""    if(b.dataset.pick)return pickRoleSheet(b.dataset.pick);
+    if(b.dataset.req)return pickClub(b.dataset.req);
+    if(b.dataset.mkclub)return clubReqAct('mk',b.dataset.mkclub);
+    if(b.dataset.rejclub)return clubReqAct('rej',b.dataset.rejclub);
     if(b.dataset.club)return clubSheet(b.dataset.club);
     for(const k of ['appr','rej','role','rmm','join'])if(b.dataset[k])return clubAct(k,b.dataset[k]);
     if(b.dataset.cs){""")
@@ -40,7 +45,7 @@ s=open(p).read()
 def rep2(x,y):
     global s
     assert s.count(x)==1,(s.count(x),x);s=s.replace(x,y)
-rep2('<div class="htop"><button class="cb" data-a="hsettings">Menu</button></div>','<div class="htop">${window.FB_CONFIG?`<button class="cb${FBUSER?\'\':\' acc\'}" data-a="alogin">${FBUSER?\'Account\':\'Accedi\'}</button>`:\'\'}<button class="cb" data-a="hsettings">Menu</button></div>')
-rep2('.htop{display:flex;justify-content:flex-end;margin-bottom:10px}','.htop{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}.htop .cb.acc{background:var(--acc);color:var(--onacc);border-color:var(--acc)}')
+rep2('<div class="htop"><button class="cb" data-a="hsettings">Menu</button></div>','<div class="htop">${window.FB_CONFIG?`<button class="cb${FBUSER?\'\':\' acc\'}" data-a="alogin">${FBUSER?\'Account\'+badge():\'Accedi\'}</button>`:\'\'}<button class="cb" data-a="hsettings">Menu</button></div>')
+rep2('.htop{display:flex;justify-content:flex-end;margin-bottom:10px}','.htop{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#e5383b;color:#fff;font-size:12px;font-weight:700;line-height:1;vertical-align:middle}.htop .cb.acc{background:var(--acc);color:var(--onacc);border-color:var(--acc)}')
 open(p,'w').write(s)
 print('ok3')
