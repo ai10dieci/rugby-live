@@ -14,12 +14,16 @@ Web app da telefono per registrare le statistiche di squadra di una partita di r
 3. Il pubblico apre `.../#live-<codice>`: nessun account, sola lettura, aggiornamento in tempo reale.
    Se il database è pieno (oltre 100 collegati in tempo reale nel piano gratuito), la pagina passa da sola a un aggiornamento ogni 10 secondi.
 
-## Accessi
+## Club e accessi
 
-- **Amministratore** (il proprietario): pubblica la diretta e, da Menu > Account > Gestisci analisti, approva o revoca gli analisti. Si abilita una sola volta dalla console Firebase: Realtime Database > Data, `admins/<UID>` = `true`.
-- **Analista**: si registra da solo nell'app (Menu > Accesso analista > Registrati) con email e password. Resta in attesa finché l'amministratore non lo approva; poi può pubblicare la diretta.
-- **Pubblico**: nessun account, solo il link o il QR.
-- Password dimenticata: dalla schermata di accesso arriva un'email per sceglierne una nuova.
+- **Amministratore**: crea i club (Menu > Account > Gestisci i club), nomina i responsabili e vede tutto. Si abilita dalla console Firebase con `admins/<UID>` = `true`.
+- **Responsabile** di un club: approva chi chiede di entrare nel suo club come Staff o Analista, cambia ruolo o rimuove i membri.
+- **Analista**: registra le partite del club (salvate online in `matches/<club>`) e avvia la diretta.
+- **Staff**: vede tutte le partite del club, in sola lettura.
+- **Pubblico**: nessun account, solo il link o il QR della diretta.
+- Chi si registra sceglie il club e resta in attesa di approvazione. All'uscita le partite del club vengono tolte dal dispositivo.
+
+Regole: generate da `tools/mkrules.py`, provate con `tools/tests/rules.test.mjs` sull'emulatore Firebase. `tools/tests/t6.mjs` prova l'app con più utenti.
 
 ## Configurazione iniziale (una volta)
 

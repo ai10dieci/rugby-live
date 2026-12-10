@@ -18,13 +18,14 @@ async function fbInit(){
   if(FB)return FB;const cfg=window.FB_CONFIG;if(!cfg||!cfg.databaseURL)return null;
   const [A,D,U]=await Promise.all([import(FBU('app')),import(FBU('database')),import(FBU('auth'))]);
   const app=A.initializeApp(cfg),db=D.getDatabase(app),auth=U.getAuth(app);
+  if(cfg.emu){D.connectDatabaseEmulator(db,'127.0.0.1',cfg.emu.db);U.connectAuthEmulator(auth,'http://127.0.0.1:'+cfg.emu.auth,{disableWarnings:true})}
   FB={A,D,U,app,db,auth,url:cfg.databaseURL.replace(/\/$/,'')};
   return FB;
 }
 function makeDBH(f){
   const ref=p=>f.D.ref(f.db,p);
   return {doc:p=>({
-    set:v=>f.D.set(ref(p),{owner:FBUSER.uid,upd:v.upd,status:v.status,s:JSON.stringify(v.state)}),
+    set:v=>f.D.set(ref(p),{owner:FBUSER.uid,club:MYCLUB||null,upd:v.upd,status:v.status,s:JSON.stringify(v.state)}),
     delete:()=>f.D.remove(ref(p))
   })};
 }
