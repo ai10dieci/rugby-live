@@ -8,6 +8,7 @@ const mk=async e=>(await (await fetch(AUTH,{method:'POST',headers:{'content-type
 await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-rugby/accounts',{method:'DELETE'});await fetch('http://127.0.0.1:9000/.json?ns=demo-rugby',{method:'PUT',headers:{Authorization:'Bearer owner'},body:'null'});
 const ADM=await mk('admin@x.it');await mk('an@x.it');await mk('st@x.it');await mk('coach@x.it');
 await fetch(`http://127.0.0.1:9000/admins/${ADM}.json?ns=demo-rugby`,{method:'PUT',headers:{Authorization:'Bearer owner'},body:'true'});
+await fetch('http://127.0.0.1:9000/.settings/rules.json?ns=demo-rugby',{method:'PUT',headers:{Authorization:'Bearer owner'},body:fs.readFileSync(process.env.HOME+'/site/database.rules.json')});
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
 const errs=[];
 async function user(name,w=390){
@@ -19,7 +20,7 @@ async function user(name,w=390){
   return p;
 }
 const sheetTxt=async p=>(await p.innerText('#sheet')).replace(/\s*\n+\s*/g,' | ');
-async function login(p,email){await p.click('.htop [data-a="alogin"]');await p.fill('#lgE',email);await p.fill('#lgP','secret1');await p.click('[data-a="login"]');await p.waitForTimeout(1500)}
+async function login(p,email){await p.waitForSelector('#gate #lgE');console.log('GATE',email,(await p.locator('#gate').innerText()).replace(/\n+/g,' | ').slice(0,260),'| home visible:',await p.locator('.htop').isVisible(),'| click blocked:',await p.evaluate(()=>{const b=document.querySelector('[data-a=newm]');return document.body.classList.contains('gated')}));await p.fill('#lgE',email);await p.fill('#lgP','secret1');await p.click('[data-a="login"]');await p.waitForTimeout(1500)}
 async function account(p){await p.click('.htop [data-a="alogin"]');await p.waitForTimeout(400)}
 const btn=(p,text)=>p.locator('#sheet button',{hasText:text}).first().click();
 const homeTxt=async p=>(await p.innerText('#home')).replace(/\s*\n+\s*/g,' | ');

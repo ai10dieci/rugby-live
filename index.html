@@ -220,7 +220,7 @@ body.ro #menu,body.spec #menu{display:none}
 .ctl #qShare.sh{background:#e5383b;border-color:#e5383b;color:#fff}
 .ctl #qShare.sh.err{background:#ffb020;border-color:#ffb020;color:#1a1200}
 #qShare:active{transform:scale(.96)}
-#qShare[hidden]{display:none}
+#qShare[hidden]{display:none}#gate{position:fixed;inset:0;z-index:8;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px}#gate[hidden]{display:none}#gate{overflow:auto;align-items:flex-start}#gate .gin{width:100%;max-width:420px;margin:auto}#gate .ghd{background:#12141a;color:var(--chalk);border-radius:22px 22px 0 0;padding:28px 24px 22px;text-align:center}#gate .glo{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:30px}#gate .ghd h1{margin:0 0 8px;font-size:24px}#gate .ghd p{margin:0;opacity:.75;line-height:1.45}#gate .gcd{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:20px 22px 22px;box-shadow:0 12px 32px var(--shc)}#gate .gcd .gtx{color:var(--mute);text-align:center;margin:8px 0}#gate .gfm.sheet{background:none;width:auto;padding:0;max-height:none;border-radius:0;box-shadow:none;overflow:visible}#gate .gfm h2{margin:0 0 6px}#gate .gft{color:var(--mute);text-align:center;font-size:14px;line-height:1.4;margin:16px 8px 0}body.gated{overflow:hidden}.toast:not(.show){visibility:hidden}
 #menu.sh::after{content:"";position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
 #menu.sh.err::after{background:#ffb020}
 .qrb{display:grid;place-items:center;margin:10px 0}
@@ -395,7 +395,7 @@ body.charts .board,body.charts main,body.charts #home{display:none}
 .lgerr{color:#e5484d;font-weight:600}
 </style>
 </head>
-<body class="home">
+<body class="home"><div id="gate"><div class="gin"><div class="ghd"><div class="glo">🏉</div><h1>Statistiche rugby</h1><p>Le statistiche della tua squadra in tempo reale, condivise con lo staff del club.</p></div><div class="gcd"><p class="gtx">Caricamento…</p><div class="gfm sheet" hidden></div></div><p class="gft">Segui una diretta? Non serve accedere: apri il link che ti hanno condiviso.</p></div></div>
 <section id="home"></section>
 <section id="charts"></section>
 <header class="board">
@@ -979,15 +979,26 @@ async function refreshMe(){
   if(scr==='track')render();else if(scr==='home')renderHome();
 }
 async function fbAuthWatch(){
-  const f=await fbInit().catch(()=>null);if(!f)return;
+  const f=await fbInit().catch(()=>null);if(!f){AUTHST='err';gate();return}
   let first=true;
   f.U.onAuthStateChanged(f.auth,async u=>{
     const was=FBUSER;FBUSER=u||null;
     if(!u&&was)dropClubItems();
-    await refreshMe();
+    await refreshMe();AUTHST='ok';gate();
     if(u&&!first&&!ISADMIN&&!MYCLUB&&!MYCREQ)pickClubSheet();
     first=false;
   });
+}
+// ---- login gate: without login only the public live link works ----
+let AUTHST='wait';
+const GATED=()=>!!window.FB_CONFIG&&!SPEC&&!FBUSER;
+function gate(){
+  const g=$('gate');if(!g)return;const on=GATED();g.hidden=!on;document.body.classList.toggle('gated',on);
+  if(!on){const f=g.querySelector('.gfm');f.innerHTML='';f.hidden=true;return}
+  if(scr!=='home'){try{goHome()}catch(e){}}
+  closeSheet();
+  const t=g.querySelector('.gtx');t.hidden=AUTHST==='ok';t.textContent=AUTHST==='err'?'Connessione non riuscita. Controlla la rete e ricarica la pagina.':'Caricamento…';
+  if(AUTHST==='ok'&&!g.querySelector('.gfm').innerHTML)loginSheet();
 }
 // ---- sync of club matches ----
 const SYNC={off:null,last:{},t:null,club:null,ready:false};
@@ -1066,11 +1077,12 @@ function loginSheet(msg,reg){
     ${n?`<div class="r"><button data-a="upload">Carica nel club ${n} ${n===1?'partita':'partite'} di questo dispositivo</button></div>`:''}
     ${!ISADMIN&&!ROLE?`<div class="r">${MYCLUB||MYCREQ?'<button data-a="recheck">Controlla di nuovo</button>':''}<button data-a="pickclub">${MYCLUB||MYCREQ?'Cambia richiesta':'Scegli il club'}</button></div>`:''}
     <div class="r"><button data-a="cancel">Chiudi</button><button class="dan" data-a="logout">Esci</button></div>`);return}
-  sheet(`<h2>${reg?'Registrati':'Accedi'}</h2><p>${reg?"Crea il tuo account, poi scegli il tuo club e il ruolo che chiedi.":'Per head coach e staff dei club. Il pubblico della diretta non deve accedere.'}</p>
+  const G=GATED()&&$('gate');
+  (G?h=>{const f=G.querySelector('.gfm');f.innerHTML=h;f.hidden=false;const i=f.querySelector(msg?'#lgP':'#lgE');if(i&&matchMedia('(pointer:fine)').matches)i.focus()}:sheet)(`<h2>${reg?'Registrati':'Accedi'}</h2><p>${reg?"Crea il tuo account, poi scegli il tuo club e il ruolo che chiedi.":'Per head coach e staff dei club.'}</p>
   <label for="lgE">Email</label><input id="lgE" type="email" autocomplete="username" autocapitalize="off" spellcheck="false">
   <label for="lgP">Password${reg?' (almeno 6 caratteri)':''}</label><input id="lgP" type="password" autocomplete="${reg?'new-password':'current-password'}">
   ${msg?`<p class="lgerr">${esc(msg)}</p>`:''}
-  <div class="r"><button data-a="cancel">Annulla</button><button class="pri" data-a="${reg?'signup':'login'}">${reg?'Registrati':'Accedi'}</button></div>
+  <div class="r">${G?'':'<button data-a="cancel">Annulla</button>'}<button class="pri" data-a="${reg?'signup':'login'}">${reg?'Registrati':'Accedi'}</button></div>
   <div class="r">${reg?'<button data-a="alogin">Ho già un account</button>':'<button data-a="aregister">Registrati</button><button data-a="pwreset">Password dimenticata</button>'}</div>`);
 }
 async function pickClubSheet(){
@@ -1427,6 +1439,7 @@ function setMods(list){S.mods=M.map(m=>m.id).filter(id=>list.includes(id));commi
 function start(d){
   const mm=/^#live-([a-z0-9]{6,16})$/.exec(location.hash||'');
   if(mm)SPEC=true;
+  gate();
   if(!SPEC){
     DB=loadDB();DB.items.forEach(i=>norm(i.d));
     if(Array.isArray(DB.defMods)&&!DB.m22){const ob=[...BASE,'z22'];if(DB.defMods.length===ob.length&&ob.every(x=>DB.defMods.includes(x)))DB.defMods=[...BASE]}DB.m22=1;
@@ -1438,7 +1451,7 @@ function start(d){
   }
   document.addEventListener('click',ev=>{
     if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(x){}}
-    const b=ev.target.closest('button');if(!b)return;
+    const b=ev.target.closest('button');if(!b)return;if(typeof GATED==='function'&&GATED()&&!b.closest('#gate,#ov'))return;
     if(b.classList.contains('ev')&&!b.disabled)return addEv(b.dataset.t,b.dataset.k);
     if(b.dataset.open)return openItem(b.dataset.open);
     if(b.dataset.chart)return openCharts(b.dataset.chart,'home');

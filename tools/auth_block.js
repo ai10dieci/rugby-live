@@ -21,15 +21,26 @@ async function refreshMe(){
   if(scr==='track')render();else if(scr==='home')renderHome();
 }
 async function fbAuthWatch(){
-  const f=await fbInit().catch(()=>null);if(!f)return;
+  const f=await fbInit().catch(()=>null);if(!f){AUTHST='err';gate();return}
   let first=true;
   f.U.onAuthStateChanged(f.auth,async u=>{
     const was=FBUSER;FBUSER=u||null;
     if(!u&&was)dropClubItems();
-    await refreshMe();
+    await refreshMe();AUTHST='ok';gate();
     if(u&&!first&&!ISADMIN&&!MYCLUB&&!MYCREQ)pickClubSheet();
     first=false;
   });
+}
+// ---- login gate: without login only the public live link works ----
+let AUTHST='wait';
+const GATED=()=>!!window.FB_CONFIG&&!SPEC&&!FBUSER;
+function gate(){
+  const g=$('gate');if(!g)return;const on=GATED();g.hidden=!on;document.body.classList.toggle('gated',on);
+  if(!on){const f=g.querySelector('.gfm');f.innerHTML='';f.hidden=true;return}
+  if(scr!=='home'){try{goHome()}catch(e){}}
+  closeSheet();
+  const t=g.querySelector('.gtx');t.hidden=AUTHST==='ok';t.textContent=AUTHST==='err'?'Connessione non riuscita. Controlla la rete e ricarica la pagina.':'Caricamento…';
+  if(AUTHST==='ok'&&!g.querySelector('.gfm').innerHTML)loginSheet();
 }
 // ---- sync of club matches ----
 const SYNC={off:null,last:{},t:null,club:null,ready:false};
@@ -108,11 +119,12 @@ function loginSheet(msg,reg){
     ${n?`<div class="r"><button data-a="upload">Carica nel club ${n} ${n===1?'partita':'partite'} di questo dispositivo</button></div>`:''}
     ${!ISADMIN&&!ROLE?`<div class="r">${MYCLUB||MYCREQ?'<button data-a="recheck">Controlla di nuovo</button>':''}<button data-a="pickclub">${MYCLUB||MYCREQ?'Cambia richiesta':'Scegli il club'}</button></div>`:''}
     <div class="r"><button data-a="cancel">Chiudi</button><button class="dan" data-a="logout">Esci</button></div>`);return}
-  sheet(`<h2>${reg?'Registrati':'Accedi'}</h2><p>${reg?"Crea il tuo account, poi scegli il tuo club e il ruolo che chiedi.":'Per head coach e staff dei club. Il pubblico della diretta non deve accedere.'}</p>
+  const G=GATED()&&$('gate');
+  (G?h=>{const f=G.querySelector('.gfm');f.innerHTML=h;f.hidden=false;const i=f.querySelector(msg?'#lgP':'#lgE');if(i&&matchMedia('(pointer:fine)').matches)i.focus()}:sheet)(`<h2>${reg?'Registrati':'Accedi'}</h2><p>${reg?"Crea il tuo account, poi scegli il tuo club e il ruolo che chiedi.":'Per head coach e staff dei club.'}</p>
   <label for="lgE">Email</label><input id="lgE" type="email" autocomplete="username" autocapitalize="off" spellcheck="false">
   <label for="lgP">Password${reg?' (almeno 6 caratteri)':''}</label><input id="lgP" type="password" autocomplete="${reg?'new-password':'current-password'}">
   ${msg?`<p class="lgerr">${esc(msg)}</p>`:''}
-  <div class="r"><button data-a="cancel">Annulla</button><button class="pri" data-a="${reg?'signup':'login'}">${reg?'Registrati':'Accedi'}</button></div>
+  <div class="r">${G?'':'<button data-a="cancel">Annulla</button>'}<button class="pri" data-a="${reg?'signup':'login'}">${reg?'Registrati':'Accedi'}</button></div>
   <div class="r">${reg?'<button data-a="alogin">Ho già un account</button>':'<button data-a="aregister">Registrati</button><button data-a="pwreset">Password dimenticata</button>'}</div>`);
 }
 async function pickClubSheet(){

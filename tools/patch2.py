@@ -49,3 +49,12 @@ rep2('<div class="htop"><button class="cb" data-a="hsettings">Menu</button></div
 rep2('.htop{display:flex;justify-content:flex-end;margin-bottom:10px}','.htop{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#e5383b;color:#fff;font-size:12px;font-weight:700;line-height:1;vertical-align:middle}.htop .cb.acc{background:var(--acc);color:var(--onacc);border-color:var(--acc)}')
 open(p,'w').write(s)
 print('ok3')
+
+s=open(p).read()
+rep2('<body class="home">','<body class="home"><div id="gate"><div class="gin"><div class="ghd"><div class="glo">🏉</div><h1>Statistiche rugby</h1><p>Le statistiche della tua squadra in tempo reale, condivise con lo staff del club.</p></div><div class="gcd"><p class="gtx">Caricamento…</p><div class="gfm sheet" hidden></div></div><p class="gft">Segui una diretta? Non serve accedere: apri il link che ti hanno condiviso.</p></div></div>')
+rep2("const b=ev.target.closest('button');if(!b)return;","const b=ev.target.closest('button');if(!b)return;if(typeof GATED==='function'&&GATED()&&!b.closest('#gate,#ov'))return;")
+rep2("[hidden]{display:none}","[hidden]{display:none}#gate{position:fixed;inset:0;z-index:8;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px}#gate[hidden]{display:none}#gate{overflow:auto;align-items:flex-start}#gate .gin{width:100%;max-width:420px;margin:auto}#gate .ghd{background:#12141a;color:var(--chalk);border-radius:22px 22px 0 0;padding:28px 24px 22px;text-align:center}#gate .glo{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:30px}#gate .ghd h1{margin:0 0 8px;font-size:24px}#gate .ghd p{margin:0;opacity:.75;line-height:1.45}#gate .gcd{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:20px 22px 22px;box-shadow:0 12px 32px var(--shc)}#gate .gcd .gtx{color:var(--mute);text-align:center;margin:8px 0}#gate .gfm.sheet{background:none;width:auto;padding:0;max-height:none;border-radius:0;box-shadow:none;overflow:visible}#gate .gfm h2{margin:0 0 6px}#gate .gft{color:var(--mute);text-align:center;font-size:14px;line-height:1.4;margin:16px 8px 0}body.gated{overflow:hidden}.toast:not(.show){visibility:hidden}")
+open(p,'w').write(s)
+s=open(p).read()
+rep2("  if(mm)SPEC=true;\n","  if(mm)SPEC=true;\n  gate();\n")
+open(p,'w').write(s)

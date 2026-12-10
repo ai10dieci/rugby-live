@@ -9,7 +9,7 @@ Web app da telefono per registrare le statistiche di squadra di una partita di r
 
 ## Come funziona la diretta
 
-1. Si accede con il pulsante Accedi accanto a Menu, con email e password.
+1. Senza accesso si vede solo la pagina di accesso (Accedi o Registrati). Fa eccezione il link pubblico della diretta (`#live-<codice>`), che si apre senza accesso.
 2. Nella partita: Impostazioni partita > Condividi live > Avvia condivisione. Compaiono link e QR.
 3. Il pubblico apre `.../#live-<codice>`: nessun account, sola lettura, aggiornamento in tempo reale.
    Se il database è pieno (oltre 100 collegati in tempo reale nel piano gratuito), la pagina passa da sola a un aggiornamento ogni 10 secondi.
