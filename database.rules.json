@@ -59,6 +59,23 @@
         }
       }
     },
+    "livestats": {
+      "$code": {
+        ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('live').child($code).child('owner').val() === auth.uid || (root.child('live').child($code).child('club').isString() && (root.child('members').child(root.child('live').child($code).child('club').val()).child(auth.uid).child('role').val() === 'staff' || root.child('members').child(root.child('live').child($code).child('club').val()).child(auth.uid).child('role').val() === 'analyst' || root.child('members').child(root.child('live').child($code).child('club').val()).child(auth.uid).child('role').val() === 'manager')))",
+        "on": {
+          "$pid": {
+            ".write": "$pid.matches(/^[a-z0-9]{8,24}$/) && (!newData.exists() || root.child('live').child($code).exists())",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "v": {
+          "$vid": {
+            ".write": "$vid.matches(/^[a-z0-9]{8,24}$/) && !data.exists() && root.child('live').child($code).exists()",
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          }
+        }
+      }
+    },
     "live": {
       "$code": {
         ".read": true,

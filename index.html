@@ -220,7 +220,7 @@ body.ro #menu,body.spec #menu{display:none}
 .ctl #qShare.sh{background:#e5383b;border-color:#e5383b;color:#fff}
 .ctl #qShare.sh.err{background:#ffb020;border-color:#ffb020;color:#1a1200}
 #qShare:active{transform:scale(.96)}
-#qShare[hidden]{display:none}#gate{position:fixed;inset:0;z-index:8;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px}#gate[hidden]{display:none}#gate{overflow:auto;align-items:flex-start}#gate .gin{width:100%;max-width:420px;margin:auto}#gate .ghd{background:#12141a;color:var(--chalk);border-radius:22px 22px 0 0;padding:28px 24px 22px;text-align:center}#gate .glo{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:30px}#gate .ghd h1{margin:0 0 8px;font-size:24px}#gate .ghd p{margin:0;opacity:.75;line-height:1.45}#gate .gcd{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:20px 22px 22px;box-shadow:0 12px 32px var(--shc)}#gate .gcd .gtx{color:var(--mute);text-align:center;margin:8px 0}#gate .gfm.sheet{background:none;width:auto;padding:0;max-height:none;border-radius:0;box-shadow:none;overflow:visible}#gate .gfm h2{margin:0 0 6px}#gate .gft{color:var(--mute);text-align:center;font-size:14px;line-height:1.4;margin:16px 8px 0}body.gated{overflow:hidden}.toast:not(.show){visibility:hidden}
+#qShare[hidden]{display:none}#qShare .vw{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}#qShare .vw[hidden]{display:none}#qShare .vw i{display:inline-flex;align-items:center;gap:2px;font-style:normal}#qShare .vw svg{width:12px;height:12px}#qShare.vwon>svg{display:none}.vwl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}.vwl div{background:var(--track);border-radius:12px;padding:10px 12px}.vwl b{display:block;font:700 26px/1 'Barlow Condensed',sans-serif}.vwl small{color:var(--mute)}#gate{position:fixed;inset:0;z-index:8;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px}#gate[hidden]{display:none}#gate{overflow:auto;align-items:flex-start}#gate .gin{width:100%;max-width:420px;margin:auto}#gate .ghd{background:#12141a;color:var(--chalk);border-radius:22px 22px 0 0;padding:28px 24px 22px;text-align:center}#gate .glo{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:30px}#gate .ghd h1{margin:0 0 8px;font-size:24px}#gate .ghd p{margin:0;opacity:.75;line-height:1.45}#gate .gcd{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:20px 22px 22px;box-shadow:0 12px 32px var(--shc)}#gate .gcd .gtx{color:var(--mute);text-align:center;margin:8px 0}#gate .gfm.sheet{background:none;width:auto;padding:0;max-height:none;border-radius:0;box-shadow:none;overflow:visible}#gate .gfm h2{margin:0 0 6px}#gate .gft{color:var(--mute);text-align:center;font-size:14px;line-height:1.4;margin:16px 8px 0}body.gated{overflow:hidden}.toast:not(.show){visibility:hidden}
 #menu.sh::after{content:"";position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
 #menu.sh.err::after{background:#ffb020}
 .qrb{display:grid;place-items:center;margin:10px 0}
@@ -415,7 +415,7 @@ body.charts .board,body.charts main,body.charts #home{display:none}
   </div>
   <div class="ctl">
     <div class="tg" role="group" aria-labelledby="tgl"><div class="tgl" id="tgl"><span class="tlt">Tempo partita<span class="kh">Spazio</span></span><b class="tb" id="half2">1°T</b></div><button id="play" title="Avvia o ferma il tempo partita (barra spaziatrice)">Start</button><button id="reset"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset</button></div>
-    <div class="rc"><button id="undo" title="Annulla l'ultima statistica (Ctrl+Z)"><b>Annulla<span class="kh">Ctrl+Z</span></b><small>Niente da annullare</small></button><button id="endHalf">Fine 1° tempo</button><button id="qShare" aria-label="Condividi la live con il pubblico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Live</span></button></div>
+    <div class="rc"><button id="undo" title="Annulla l'ultima statistica (Ctrl+Z)"><b>Annulla<span class="kh">Ctrl+Z</span></b><small>Niente da annullare</small></button><button id="endHalf">Fine 1° tempo</button><button id="qShare" aria-label="Condividi la live con il pubblico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vw" id="vwc" hidden></span><span>Live</span></button></div>
   </div>
   <div class="navrow">
   <button id="homeBtn" aria-label="Torna alla home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -670,7 +670,7 @@ function renderBoard(D){
   $('ycH').innerHTML=ycHtml('h');$('ycA').innerHTML=ycHtml('a');
   $('sample').hidden=!CUR.demo;$('roBar').hidden=!(RO()||SPEC);$('roTx').textContent=SPEC?SPECTXT:RO()?`${CUR.demo?'Esempio':CUR.st==='live'?'Partita in corso · sola lettura':'Partita conclusa'} · ${fmtDate(CUR.at)}`:'';
   $('roExp').hidden=SPEC;$('roCharts').hidden=!RO();$('roShare').hidden=!(RO()&&!CUR.demo&&canShare());
-  $('qShare').hidden=!(canShare()&&!CUR.demo);$('qShare').classList.toggle('sh',!!CUR.live&&!SPEC);$('qShare').classList.toggle('err',!!pubErr);$('qShare').lastChild.textContent=CUR.live?'LIVE':'Live';
+  $('qShare').hidden=!(canShare()&&!CUR.demo);$('qShare').classList.toggle('sh',!!CUR.live&&!SPEC);$('qShare').classList.toggle('err',!!pubErr);$('qShare').lastChild.textContent=CUR.live?'LIVE':'Live';watchViews();
   tick();
 }
 function tick(){
@@ -1002,7 +1002,7 @@ function gate(){
 }
 // ---- sync of club matches ----
 const SYNC={off:null,last:{},t:null,club:null,ready:false};
-const ser=it=>JSON.stringify({id:it.id,at:it.at,st:it.st,end:it.end||null,live:it.live||null,d:it.d});
+const ser=it=>JSON.stringify({id:it.id,at:it.at,st:it.st,end:it.end||null,live:it.live||null,vw:it.vw||null,d:it.d});
 const pending=it=>!!it.club&&SYNC.last[it.id]!==ser(it);
 function startSync(){
   if(SYNC.club===MYCLUB&&SYNC.off)return;stopSync();SYNC.club=MYCLUB;SYNC.ready=false;
@@ -1018,7 +1018,7 @@ function mergeRemote(obj){
     const loc=DB.items.find(i=>i.id===id);
     if(loc&&SYNC.last[id]!==undefined&&ser(loc)!==SYNC.last[id])continue;
     if(loc&&SYNC.last[id]===undefined&&(loc.u||0)>(v.upd||0)){SYNC.last[id]=v.s;continue}
-    norm(r.d);const it={id:r.id,at:r.at,st:r.st,d:r.d,club:SYNC.club,u:v.upd||0};if(r.end)it.end=r.end;if(r.live)it.live=r.live;
+    norm(r.d);const it={id:r.id,at:r.at,st:r.st,d:r.d,club:SYNC.club,u:v.upd||0};if(r.end)it.end=r.end;if(r.live)it.live=r.live;if(r.vw&&typeof r.vw.v==='number')it.vw={v:r.vw.v|0,pk:r.vw.pk|0};
     SYNC.last[id]=v.s;
     if(loc){Object.keys(loc).forEach(k=>delete loc[k]);Object.assign(loc,it);if(CUR===loc){S=loc.d;applyColors()}}else DB.items.push(it);
     ch=true;
@@ -1202,6 +1202,42 @@ async function clubAct(kind,arg){
   if(uid===FBUSER.uid||kind==='join')await refreshMe();
   clubSheet(cid);
 }
+// ---- spettatori della diretta ----
+const VW={code:null,off:null,on:0,v:0};
+const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg>';
+const PERS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4" fill="currentColor"/><path d="M4 21c.6-4.6 3.8-7 8-7s7.4 2.4 8 7Z" fill="currentColor"/></svg>';
+function watchViews(){
+  const code=(scr==='track'&&CUR&&CUR.live&&canShare()&&!CUR.demo&&FB)?CUR.live:null;
+  if(code!==VW.code){
+    if(VW.off){try{VW.off()}catch(e){}}VW.off=null;VW.code=code;VW.on=0;VW.v=0;
+    if(code){const it=CUR;VW.off=FB.D.onValue(FB.D.ref(FB.db,'livestats/'+code),sn=>{
+      const x=sn.val()||{};VW.on=Object.keys(x.on||{}).length;VW.v=Object.keys(x.v||{}).length;
+      const o=it.vw||{v:0,pk:0};if(it.live===code&&(VW.v>(o.v||0)||VW.on>(o.pk||0))){it.vw={v:Math.max(VW.v,o.v||0),pk:Math.max(VW.on,o.pk||0)};save()}
+      showViews()},()=>{VW.off=null;setTimeout(()=>{if(VW.code===code&&!VW.off){VW.code=null;watchViews()}},3000)})}
+  }
+  showViews();
+}
+function showViews(){
+  const el=$('vwc');if(!el)return;const on=!!VW.code;
+  el.hidden=!on;$('qShare').classList.toggle('vwon',on);
+  if(on){el.innerHTML=`<i title="Spettatori collegati ora">${PERS}${VW.on}</i><i title="Visualizzazioni uniche">${EYE}${VW.v}</i>`;
+    $('qShare').setAttribute('aria-label',`Diretta condivisa: ${VW.on} spettatori collegati ora, ${VW.v} visualizzazioni uniche`)}
+  else $('qShare').setAttribute('aria-label','Condividi la live con il pubblico');
+  const b=$('vwbox');if(b)b.innerHTML=vwHtml();
+}
+function vwHtml(){
+  const t=CUR&&CUR.vw||{};const on=VW.code&&CUR&&VW.code===CUR.live;
+  return `<div><b>${on?VW.on:0}</b><small>collegati ora</small></div><div><b>${Math.max(on?VW.v:0,t.v||0)}</b><small>visualizzazioni uniche${t.pk?`<br>massimo ${t.pk} insieme`:''}</small></div>`;
+}
+function trackView(f,code){
+  const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+  let vid='';try{vid=localStorage.getItem('rugbyStats.vid')||'';if(!/^[a-z0-9]{8,24}$/.test(vid)){vid=rnd(16);localStorage.setItem('rugbyStats.vid',vid)}}catch(e){vid=rnd(16)}
+  const pid=rnd(16),ref=p=>f.D.ref(f.db,'livestats/'+code+'/'+p);
+  let seen=[];try{seen=JSON.parse(localStorage.getItem('rugbyStats.seen')||'[]')}catch(e){}
+  if(!seen.includes(code))f.D.set(ref('v/'+vid),f.D.serverTimestamp()).then(()=>{try{localStorage.setItem('rugbyStats.seen',JSON.stringify([code,...seen].slice(0,30)))}catch(e){}}).catch(()=>{});
+  f.D.onValue(f.D.ref(f.db,'.info/connected'),c=>{if(c.val()!==true)return;
+    f.D.onDisconnect(ref('on/'+pid)).remove().then(()=>f.D.set(ref('on/'+pid),true)).catch(()=>{})});
+}
 function blobSave(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function payload(it){const d=it.d;return {v:1,upd:Date.now(),status:it.st==='done'?'ended':'live',state:{n:d.n,col:d.col,mods:d.mods,ev:d.ev,c:d.c}}}
 function schedulePub(){
@@ -1238,6 +1274,7 @@ function shareSheet(){
   <div class="qrb" id="qrbox"></div>
   <label for="lnk">Link per il pubblico</label><input id="lnk" value="${esc(liveUrl())}" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="r"><button class="pri" data-a="shcopy">Copia link</button><button class="dan" data-a="shstop">Interrompi</button></div>
+  <h3 style="margin:14px 0 6px">Spettatori</h3><div class="vwl" id="vwbox">${vwHtml()}</div>
   <p id="shst">${pubErr?'Ultimo invio non riuscito: riprovo da solo.':'Il pubblico vede i dati aggiornati.'}</p>
   <p>Con la partita conclusa la diretta mostra il risultato finale finché non interrompi.</p>
   <div class="r"><button data-a="cancel">Chiudi</button></div>`);
@@ -1269,7 +1306,8 @@ function spectate(code){
     const cfg=window.FB_CONFIG;
     if(!cfg||!cfg.databaseURL){clearTimeout(tm);setT('Diretta non disponibile su questo sito.');return}
     const base=cfg.databaseURL.replace(/\/$/,'');let lastUpd=0,poll=null;
-    const apply=x=>{
+    let tv=false;const apply=x=>{
+      if(x!=null&&!tv&&FB){tv=true;trackView(FB,code)}
       if(x==null){clearTimeout(tm);setT(got?"La diretta è stata interrotta dall'analista.":'Diretta non trovata o interrotta.');return}
       let st=null;try{st={state:JSON.parse(x.s)}}catch(e){}
       const d=cleanState(st);if(!d){setT('Dati della diretta non leggibili.');return}
@@ -1301,7 +1339,7 @@ function openItem(id){
   document.body.className='track'+(RO()?' ro':'');
   applyColors();render();window.scrollTo(0,0);
 }
-function goHome(){pauseClock();scr='home';document.body.className='home';renderHome();window.scrollTo(0,0)}
+function goHome(){pauseClock();scr='home';watchViews();document.body.className='home';renderHome();window.scrollTo(0,0)}
 const okc=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:d;
 function renderHome(){
   const its=DB.items.filter(i=>!i.draft).sort((a,b)=>b.at-a.at);
@@ -1310,7 +1348,7 @@ function renderHome(){
     const d=it.d,n=t=>d.n&&d.n[t]||(t==='h'?'Casa':'Ospiti'),c=d.col||DEFCOL;
     const st=(it.demo?'<span class="pill">Esempio</span>':it.st==='live'?'<span class="pill l">In corso</span>':'')+(it.live?'<span class="pill l">LIVE condiviso</span>':'');
     const sub=it.st==='live'?` · ${d.c.h===1?'1° tempo':'2° tempo'}, ${mmss((d.c.h-1)*2400+d.c.b[d.c.h-1])}`:'';
-    return `<div class="mc"><button class="mo" data-open="${esc(it.id)}"><span class="mt"><span>${jsy(okc(c.h,DEFCOL.h))}${esc(n('h'))}</span><b>${D.pts.h[0]}</b>–<b>${D.pts.a[0]}</b><span>${jsy(okc(c.a,DEFCOL.a))}${esc(n('a'))}</span>${st}</span><span class="ms">${fmtDate(it.at)}${sub}${it.st==='live'?(roItem(it)?' · tocca per vedere':' · tocca per riprendere'):''}</span></button>${it.st==='done'?`<button class="mg" data-chart="${esc(it.id)}" aria-label="Grafici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Grafici</button>`:''}${roItem(it)?'':`<button class="mx" data-delm="${esc(it.id)}" aria-label="Elimina partita">×</button>`}</div>`};
+    return `<div class="mc"><button class="mo" data-open="${esc(it.id)}"><span class="mt"><span>${jsy(okc(c.h,DEFCOL.h))}${esc(n('h'))}</span><b>${D.pts.h[0]}</b>–<b>${D.pts.a[0]}</b><span>${jsy(okc(c.a,DEFCOL.a))}${esc(n('a'))}</span>${st}</span><span class="ms">${fmtDate(it.at)}${sub}${it.vw&&it.vw.v?` · ${it.vw.v} ${it.vw.v===1?'visualizzazione':'visualizzazioni'} live`:''}${it.st==='live'?(roItem(it)?' · tocca per vedere':' · tocca per riprendere'):''}</span></button>${it.st==='done'?`<button class="mg" data-chart="${esc(it.id)}" aria-label="Grafici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Grafici</button>`:''}${roItem(it)?'':`<button class="mx" data-delm="${esc(it.id)}" aria-label="Elimina partita">×</button>`}</div>`};
   const live=its.filter(i=>i.st==='live'),done=its.filter(i=>i.st==='done');
   $('home').innerHTML=`<div class="hbar"><div class="hin"><div class="htop">${window.FB_CONFIG?`<button class="cb${FBUSER?'':' acc'}" data-a="alogin">${FBUSER?'Account'+badge():'Accedi'}</button>`:''}<button class="cb" data-a="hsettings">Menu</button></div><h1>Statistiche rugby</h1><p>Registra una partita in tempo reale e ritrovala qui con riepilogo ed esportazione.</p><button class="start" data-a="newm">Nuova partita</button></div></div>
   <div class="hl"><div class="hin">${live.length?`<h2>In corso</h2><div class="mgrid">${live.map(card).join('')}</div>`:''}<h2>Partite salvate</h2>${done.length?`<div class="mgrid">${done.map(card).join('')}</div>`:'<p class="empty">Nessuna partita salvata. Quando ne concludi una la trovi qui.</p>'}</div></div>`;
