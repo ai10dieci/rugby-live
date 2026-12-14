@@ -16,13 +16,13 @@ Web app da telefono per registrare le statistiche di squadra di una partita di r
 
 ## Club e accessi
 
-- **Amministratore**: crea i club (Menu > Account > Gestisci i club), nomina i responsabili e vede tutto. Si abilita dalla console Firebase con `admins/<UID>` = `true`.
+- **Amministratore**: crea i club (Menu > Account > Gestisci i club), nomina i responsabili e vede tutto: in home trova le partite di tutti i club, con il nome del club e un filtro per club. Si abilita dalla console Firebase con `admins/<UID>` = `true`.
 - **Head coach** di un club (ruolo `manager`): registra le partite e approva chi chiede di entrare nel suo club come Staff, oppure lo rimuove. Lo nomina l'amministratore, anche approvando una richiesta "Il mio club non c'è" (`clubreq/<uid>`).
 - **Staff**: registra le partite del club (salvate online in `matches/<club>`) e avvia la diretta.
 - **Pubblico**: nessun account, solo il link o il QR della diretta.
 - Chi si registra sceglie il club e resta in attesa di approvazione. All'uscita le partite del club vengono tolte dal dispositivo.
 
-Regole: generate da `tools/mkrules.py`, provate con `tools/tests/rules.test.mjs` sull'emulatore Firebase. `tools/tests/t6.mjs` prova l'app con più utenti.
+Regole: generate da `tools/mkrules.py`, provate con `tools/tests/rules.test.mjs` sull'emulatore Firebase. `tools/tests/t6.mjs` prova l'app con più utenti.  `tools/tests/t9.mjs` prova che l'amministratore veda le partite di tutti i club.
 
 ## Configurazione iniziale (una volta)
 

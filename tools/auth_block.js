@@ -15,7 +15,7 @@ async function refreshMe(){
     if(MYCLUB){const m=await fval('members/'+MYCLUB+'/'+u.uid);ROLE=m&&ROLES[rl(m.role)]?rl(m.role):null;CLUBNAME=(await fval('clubs/'+MYCLUB+'/name'))||''}
     MYREQ=MYCLUB&&!ROLE?await fval('requests/'+MYCLUB+'/'+u.uid):null;MYCREQ=!ISADMIN&&!ROLE?await fval('clubreq/'+u.uid):null;
     ISOWNER=isWriter();if(ISOWNER)DBH=makeDBH(FB);
-    if(MYCLUB&&ROLE)startSync();else stopSync();
+    setSync();
   }else stopSync();
   watchPending();
   if(scr==='track')render();else if(scr==='home')renderHome();
@@ -43,16 +43,31 @@ function gate(){
   if(AUTHST==='ok'&&!g.querySelector('.gfm').innerHTML)loginSheet();
 }
 // ---- sync of club matches ----
-const SYNC={off:null,last:{},t:null,club:null,ready:false};
+const SYNC={subs:{},last:{},t:null,ready:{},cw:null,names:{}};
 const ser=it=>JSON.stringify({id:it.id,at:it.at,st:it.st,end:it.end||null,live:it.live||null,d:it.d});
+const synced=c=>!!c&&c in SYNC.subs;
 const pending=it=>!!it.club&&SYNC.last[it.id]!==ser(it);
-function startSync(){
-  if(SYNC.club===MYCLUB&&SYNC.off)return;stopSync();SYNC.club=MYCLUB;SYNC.ready=false;
-  SYNC.off=FB.D.onValue(FB.D.ref(FB.db,'matches/'+MYCLUB),sn=>mergeRemote(sn.val()||{}),()=>{});
+// admin: every club (follows the club list); members: their own club
+function setSync(){
+  if(ISADMIN){
+    if(!SYNC.cw)SYNC.cw=FB.D.onValue(FB.D.ref(FB.db,'clubs'),sn=>{const v=sn.val()||{};SYNC.names={};for(const [k,c] of Object.entries(v))SYNC.names[k]=c&&c.name||k;syncClubs(Object.keys(v));if(scr==='home')renderHome()},()=>{});
+  }else{
+    if(SYNC.cw){try{SYNC.cw()}catch(e){}SYNC.cw=null}
+    SYNC.names=MYCLUB?{[MYCLUB]:CLUBNAME}:{};
+    syncClubs(MYCLUB&&ROLE?[MYCLUB]:[]);
+  }
 }
-function stopSync(){if(SYNC.off){try{SYNC.off()}catch(e){}}SYNC.off=null;SYNC.club=null;SYNC.last={};SYNC.ready=false}
-function mergeRemote(obj){
-  if(SPEC||!DB)return;let ch=false;
+function syncClubs(ids){
+  for(const c of Object.keys(SYNC.subs))if(!ids.includes(c)){try{SYNC.subs[c]()}catch(e){}delete SYNC.subs[c];delete SYNC.ready[c]}
+  for(const c of ids)if(!SYNC.subs[c]){SYNC.ready[c]=false;SYNC.subs[c]=FB.D.onValue(FB.D.ref(FB.db,'matches/'+c),sn=>mergeRemote(c,sn.val()||{}),()=>{})}
+}
+function stopSync(){
+  if(SYNC.cw){try{SYNC.cw()}catch(e){}SYNC.cw=null}
+  for(const f of Object.values(SYNC.subs)){try{f()}catch(e){}}
+  SYNC.subs={};SYNC.ready={};SYNC.last={};SYNC.names={};
+}
+function mergeRemote(cid,obj){
+  if(SPEC||!DB||!synced(cid))return;let ch=false;
   for(const [id,v] of Object.entries(obj)){
     if(!v||typeof v.s!=='string'||SYNC.last[id]===v.s)continue;
     let r;try{r=JSON.parse(v.s)}catch(e){continue}
@@ -60,27 +75,39 @@ function mergeRemote(obj){
     const loc=DB.items.find(i=>i.id===id);
     if(loc&&SYNC.last[id]!==undefined&&ser(loc)!==SYNC.last[id])continue;
     if(loc&&SYNC.last[id]===undefined&&(loc.u||0)>(v.upd||0)){SYNC.last[id]=v.s;continue}
-    norm(r.d);const it={id:r.id,at:r.at,st:r.st,d:r.d,club:SYNC.club,u:v.upd||0};if(r.end)it.end=r.end;if(r.live)it.live=r.live;
+    norm(r.d);const it={id:r.id,at:r.at,st:r.st,d:r.d,club:cid,u:v.upd||0};if(r.end)it.end=r.end;if(r.live)it.live=r.live;
     SYNC.last[id]=v.s;
     if(loc){Object.keys(loc).forEach(k=>delete loc[k]);Object.assign(loc,it);if(CUR===loc){S=loc.d;applyColors()}}else DB.items.push(it);
     ch=true;
   }
-  if(SYNC.ready){for(const it of [...DB.items])if(it.club===SYNC.club&&!(it.id in obj)&&SYNC.last[it.id]!==undefined&&!pending(it)&&CUR!==it){DB.items=DB.items.filter(x=>x!==it);delete SYNC.last[it.id];ch=true}}
-  SYNC.ready=true;
+  if(SYNC.ready[cid]){for(const it of [...DB.items])if(it.club===cid&&!(it.id in obj)&&SYNC.last[it.id]!==undefined&&!pending(it)&&CUR!==it){DB.items=DB.items.filter(x=>x!==it);delete SYNC.last[it.id];ch=true}}
+  SYNC.ready[cid]=true;
   if(ch){try{localStorage.setItem(KEY,JSON.stringify({v:2,noDemo:!!DB.noDemo,defMods:DB.defMods,items:DB.items.filter(i=>!i.draft)}))}catch(e){}
     if(scr==='home')renderHome();else if(scr==='track'&&CUR&&roItem(CUR))render()}
   scheduleSync();
 }
-function scheduleSync(){if(!SYNC.club||!isWriter())return;clearTimeout(SYNC.t);SYNC.t=setTimeout(pushSync,1200)}
+function scheduleSync(){if(!Object.keys(SYNC.subs).length||!isWriter())return;clearTimeout(SYNC.t);SYNC.t=setTimeout(pushSync,1200)}
 async function pushSync(){
-  if(!SYNC.club||!isWriter()||!DB)return;let fail=false;
+  if(!Object.keys(SYNC.subs).length||!isWriter()||!DB)return;let fail=false;
   for(const it of DB.items){
-    if(it.club!==SYNC.club||it.draft||it.demo)continue;
+    if(!synced(it.club)||it.draft||it.demo)continue;
     const s=ser(it);if(SYNC.last[it.id]===s)continue;
     const upd=Date.now();
-    try{await fset('matches/'+SYNC.club+'/'+it.id,{owner:it.owner||FBUSER.uid,upd,s});SYNC.last[it.id]=s;it.u=upd}catch(e){fail=true}
+    try{await fset('matches/'+it.club+'/'+it.id,{owner:it.owner||FBUSER.uid,upd,s});SYNC.last[it.id]=s;it.u=upd}catch(e){fail=true}
   }
   if(fail){clearTimeout(SYNC.t);SYNC.t=setTimeout(pushSync,8000)}
+}
+// ---- home: club name on cards and club filter (when matches come from more than one club) ----
+let HCL=(()=>{try{return localStorage.getItem('rugbyStats.hcl')||''}catch(e){return ''}})();
+const clubName=c=>c?(SYNC.names[c]||(c===MYCLUB&&CLUBNAME)||'Club'):'Questo dispositivo';
+const homeGroups=()=>{const g=[];for(const i of DB.items)if(!i.draft&&!i.demo){const k=i.club||'';if(!g.includes(k))g.push(k)}return g.sort((a,b)=>a===''?1:b===''?-1:clubName(a).localeCompare(clubName(b)))};
+const multiClub=()=>homeGroups().length>1;
+const homeOk=it=>{if(!multiClub()||!HCL)return true;const g=homeGroups();if(HCL!=='-'&&!g.includes(HCL))return true;return HCL==='-'?!it.club:it.club===HCL};
+const clubTag=it=>multiClub()&&!it.demo?`<b>${esc(clubName(it.club))}</b> · `:'';
+function clubFilter(){
+  if(!multiClub())return '';const g=homeGroups();const cur=HCL&&(HCL==='-'?g.includes(''):g.includes(HCL))?HCL:'';
+  const b=(k,l)=>`<button data-hcl="${esc(k)}" aria-pressed="${cur===k}">${esc(l)}</button>`;
+  return `<div class="seg hcl">${b('','Tutti i club')}${g.map(k=>b(k||'-',clubName(k))).join('')}</div>`;
 }
 function cloudDel(it){if(it&&it.club&&isWriter()&&FB){fdel('matches/'+it.club+'/'+it.id).catch(()=>{});delete SYNC.last[it.id]}}
 function dropClubItems(){if(!DB)return;DB.items=DB.items.filter(i=>!i.club||pending(i));if(CUR&&CUR.club&&!DB.items.includes(CUR)){CUR=null;S=null;scr='home'}save()}

@@ -23,6 +23,10 @@ R={"rules":{
  "matches":{"$cid":{".read":f"auth != null && ({ADM} || {mem('$cid')})","$mid":{
    ".write":f"auth != null && ({ADM} || {wr('$cid')})",
    ".validate":"!newData.exists() || (newData.child('s').isString() && newData.child('s').val().length < 900000 && newData.child('upd').isNumber() && newData.child('owner').isString())"}}},
+ "livestats":{"$code":{
+   ".read":f"auth != null && ({ADM} || root.child('live').child($code).child('owner').val() === auth.uid || (root.child('live').child($code).child('club').isString() && {wr("root.child('live').child($code).child('club').val()")}))",
+   "on":{"$pid":{".write":"$pid.matches(/^[a-z0-9]{8,24}$/) && (!newData.exists() || root.child('live').child($code).exists())",".validate":"newData.val() === true"}},
+   "v":{"$vid":{".write":"$vid.matches(/^[a-z0-9]{8,24}$/) && !data.exists() && root.child('live').child($code).exists()",".validate":"newData.isNumber() && newData.val() <= now"}}}},
  "live":{"$code":{".read":True,
    ".write":f"auth != null && ({ADM} || ((!data.exists() || data.child('owner').val() === auth.uid) && ((newData.exists() && {WN}) || (!newData.exists() && {WD}))))",
    ".validate":"!newData.exists() || (newData.child('owner').val() === auth.uid && newData.child('s').isString() && newData.child('s').val().length < 500000 && newData.child('upd').isNumber())"}}
