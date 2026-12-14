@@ -393,6 +393,7 @@ body.charts .board,body.charts main,body.charts #home{display:none}
 
 .adr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)}.adr>span:first-child{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.adr small{opacity:.7;font-size:.85em}.adr .adb{margin:0;flex:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:62%}.adr .adb button{padding:0 12px;min-height:40px}
 .lgerr{color:#e5484d;font-weight:600}
+.seg.hcl{flex-wrap:wrap;margin:4px 0 8px}.seg.hcl button{flex:1 1 auto;min-width:120px}
 </style>
 </head>
 <body class="home"><div id="gate"><div class="gin"><div class="ghd"><div class="glo">🏉</div><h1>Statistiche rugby</h1><p>Le statistiche della tua squadra in tempo reale, condivise con lo staff del club.</p></div><div class="gcd"><p class="gtx">Caricamento…</p><div class="gfm sheet" hidden></div></div><p class="gft">Segui una diretta? Non serve accedere: apri il link che ti hanno condiviso.</p></div></div>
@@ -973,7 +974,7 @@ async function refreshMe(){
     if(MYCLUB){const m=await fval('members/'+MYCLUB+'/'+u.uid);ROLE=m&&ROLES[rl(m.role)]?rl(m.role):null;CLUBNAME=(await fval('clubs/'+MYCLUB+'/name'))||''}
     MYREQ=MYCLUB&&!ROLE?await fval('requests/'+MYCLUB+'/'+u.uid):null;MYCREQ=!ISADMIN&&!ROLE?await fval('clubreq/'+u.uid):null;
     ISOWNER=isWriter();if(ISOWNER)DBH=makeDBH(FB);
-    if(MYCLUB&&ROLE)startSync();else stopSync();
+    setSync();
   }else stopSync();
   watchPending();
   if(scr==='track')render();else if(scr==='home')renderHome();
@@ -1001,16 +1002,31 @@ function gate(){
   if(AUTHST==='ok'&&!g.querySelector('.gfm').innerHTML)loginSheet();
 }
 // ---- sync of club matches ----
-const SYNC={off:null,last:{},t:null,club:null,ready:false};
+const SYNC={subs:{},last:{},t:null,ready:{},cw:null,names:{}};
 const ser=it=>JSON.stringify({id:it.id,at:it.at,st:it.st,end:it.end||null,live:it.live||null,vw:it.vw||null,d:it.d});
+const synced=c=>!!c&&c in SYNC.subs;
 const pending=it=>!!it.club&&SYNC.last[it.id]!==ser(it);
-function startSync(){
-  if(SYNC.club===MYCLUB&&SYNC.off)return;stopSync();SYNC.club=MYCLUB;SYNC.ready=false;
-  SYNC.off=FB.D.onValue(FB.D.ref(FB.db,'matches/'+MYCLUB),sn=>mergeRemote(sn.val()||{}),()=>{});
+// admin: every club (follows the club list); members: their own club
+function setSync(){
+  if(ISADMIN){
+    if(!SYNC.cw)SYNC.cw=FB.D.onValue(FB.D.ref(FB.db,'clubs'),sn=>{const v=sn.val()||{};SYNC.names={};for(const [k,c] of Object.entries(v))SYNC.names[k]=c&&c.name||k;syncClubs(Object.keys(v));if(scr==='home')renderHome()},()=>{});
+  }else{
+    if(SYNC.cw){try{SYNC.cw()}catch(e){}SYNC.cw=null}
+    SYNC.names=MYCLUB?{[MYCLUB]:CLUBNAME}:{};
+    syncClubs(MYCLUB&&ROLE?[MYCLUB]:[]);
+  }
 }
-function stopSync(){if(SYNC.off){try{SYNC.off()}catch(e){}}SYNC.off=null;SYNC.club=null;SYNC.last={};SYNC.ready=false}
-function mergeRemote(obj){
-  if(SPEC||!DB)return;let ch=false;
+function syncClubs(ids){
+  for(const c of Object.keys(SYNC.subs))if(!ids.includes(c)){try{SYNC.subs[c]()}catch(e){}delete SYNC.subs[c];delete SYNC.ready[c]}
+  for(const c of ids)if(!SYNC.subs[c]){SYNC.ready[c]=false;SYNC.subs[c]=FB.D.onValue(FB.D.ref(FB.db,'matches/'+c),sn=>mergeRemote(c,sn.val()||{}),()=>{})}
+}
+function stopSync(){
+  if(SYNC.cw){try{SYNC.cw()}catch(e){}SYNC.cw=null}
+  for(const f of Object.values(SYNC.subs)){try{f()}catch(e){}}
+  SYNC.subs={};SYNC.ready={};SYNC.last={};SYNC.names={};
+}
+function mergeRemote(cid,obj){
+  if(SPEC||!DB||!synced(cid))return;let ch=false;
   for(const [id,v] of Object.entries(obj)){
     if(!v||typeof v.s!=='string'||SYNC.last[id]===v.s)continue;
     let r;try{r=JSON.parse(v.s)}catch(e){continue}
@@ -1018,27 +1034,39 @@ function mergeRemote(obj){
     const loc=DB.items.find(i=>i.id===id);
     if(loc&&SYNC.last[id]!==undefined&&ser(loc)!==SYNC.last[id])continue;
     if(loc&&SYNC.last[id]===undefined&&(loc.u||0)>(v.upd||0)){SYNC.last[id]=v.s;continue}
-    norm(r.d);const it={id:r.id,at:r.at,st:r.st,d:r.d,club:SYNC.club,u:v.upd||0};if(r.end)it.end=r.end;if(r.live)it.live=r.live;if(r.vw&&typeof r.vw.v==='number')it.vw={v:r.vw.v|0,pk:r.vw.pk|0};
+    norm(r.d);const it={id:r.id,at:r.at,st:r.st,d:r.d,club:cid,u:v.upd||0};if(r.end)it.end=r.end;if(r.live)it.live=r.live;if(r.vw&&typeof r.vw.v==='number')it.vw={v:r.vw.v|0,pk:r.vw.pk|0};
     SYNC.last[id]=v.s;
     if(loc){Object.keys(loc).forEach(k=>delete loc[k]);Object.assign(loc,it);if(CUR===loc){S=loc.d;applyColors()}}else DB.items.push(it);
     ch=true;
   }
-  if(SYNC.ready){for(const it of [...DB.items])if(it.club===SYNC.club&&!(it.id in obj)&&SYNC.last[it.id]!==undefined&&!pending(it)&&CUR!==it){DB.items=DB.items.filter(x=>x!==it);delete SYNC.last[it.id];ch=true}}
-  SYNC.ready=true;
+  if(SYNC.ready[cid]){for(const it of [...DB.items])if(it.club===cid&&!(it.id in obj)&&SYNC.last[it.id]!==undefined&&!pending(it)&&CUR!==it){DB.items=DB.items.filter(x=>x!==it);delete SYNC.last[it.id];ch=true}}
+  SYNC.ready[cid]=true;
   if(ch){try{localStorage.setItem(KEY,JSON.stringify({v:2,noDemo:!!DB.noDemo,defMods:DB.defMods,items:DB.items.filter(i=>!i.draft)}))}catch(e){}
     if(scr==='home')renderHome();else if(scr==='track'&&CUR&&roItem(CUR))render()}
   scheduleSync();
 }
-function scheduleSync(){if(!SYNC.club||!isWriter())return;clearTimeout(SYNC.t);SYNC.t=setTimeout(pushSync,1200)}
+function scheduleSync(){if(!Object.keys(SYNC.subs).length||!isWriter())return;clearTimeout(SYNC.t);SYNC.t=setTimeout(pushSync,1200)}
 async function pushSync(){
-  if(!SYNC.club||!isWriter()||!DB)return;let fail=false;
+  if(!Object.keys(SYNC.subs).length||!isWriter()||!DB)return;let fail=false;
   for(const it of DB.items){
-    if(it.club!==SYNC.club||it.draft||it.demo)continue;
+    if(!synced(it.club)||it.draft||it.demo)continue;
     const s=ser(it);if(SYNC.last[it.id]===s)continue;
     const upd=Date.now();
-    try{await fset('matches/'+SYNC.club+'/'+it.id,{owner:it.owner||FBUSER.uid,upd,s});SYNC.last[it.id]=s;it.u=upd}catch(e){fail=true}
+    try{await fset('matches/'+it.club+'/'+it.id,{owner:it.owner||FBUSER.uid,upd,s});SYNC.last[it.id]=s;it.u=upd}catch(e){fail=true}
   }
   if(fail){clearTimeout(SYNC.t);SYNC.t=setTimeout(pushSync,8000)}
+}
+// ---- home: club name on cards and club filter (when matches come from more than one club) ----
+let HCL=(()=>{try{return localStorage.getItem('rugbyStats.hcl')||''}catch(e){return ''}})();
+const clubName=c=>c?(SYNC.names[c]||(c===MYCLUB&&CLUBNAME)||'Club'):'Questo dispositivo';
+const homeGroups=()=>{const g=[];for(const i of DB.items)if(!i.draft&&!i.demo){const k=i.club||'';if(!g.includes(k))g.push(k)}return g.sort((a,b)=>a===''?1:b===''?-1:clubName(a).localeCompare(clubName(b)))};
+const multiClub=()=>homeGroups().length>1;
+const homeOk=it=>{if(!multiClub()||!HCL)return true;const g=homeGroups();if(HCL!=='-'&&!g.includes(HCL))return true;return HCL==='-'?!it.club:it.club===HCL};
+const clubTag=it=>multiClub()&&!it.demo?`<b>${esc(clubName(it.club))}</b> · `:'';
+function clubFilter(){
+  if(!multiClub())return '';const g=homeGroups();const cur=HCL&&(HCL==='-'?g.includes(''):g.includes(HCL))?HCL:'';
+  const b=(k,l)=>`<button data-hcl="${esc(k)}" aria-pressed="${cur===k}">${esc(l)}</button>`;
+  return `<div class="seg hcl">${b('','Tutti i club')}${g.map(k=>b(k||'-',clubName(k))).join('')}</div>`;
 }
 function cloudDel(it){if(it&&it.club&&isWriter()&&FB){fdel('matches/'+it.club+'/'+it.id).catch(()=>{});delete SYNC.last[it.id]}}
 function dropClubItems(){if(!DB)return;DB.items=DB.items.filter(i=>!i.club||pending(i));if(CUR&&CUR.club&&!DB.items.includes(CUR)){CUR=null;S=null;scr='home'}save()}
@@ -1342,16 +1370,16 @@ function openItem(id){
 function goHome(){pauseClock();scr='home';watchViews();document.body.className='home';renderHome();window.scrollTo(0,0)}
 const okc=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:d;
 function renderHome(){
-  const its=DB.items.filter(i=>!i.draft).sort((a,b)=>b.at-a.at);
+  const its=DB.items.filter(i=>!i.draft&&homeOk(i)).sort((a,b)=>b.at-a.at);
   const card=it=>{
     const o=S;S=it.d;let D;try{D=derive()}finally{S=o}
     const d=it.d,n=t=>d.n&&d.n[t]||(t==='h'?'Casa':'Ospiti'),c=d.col||DEFCOL;
     const st=(it.demo?'<span class="pill">Esempio</span>':it.st==='live'?'<span class="pill l">In corso</span>':'')+(it.live?'<span class="pill l">LIVE condiviso</span>':'');
     const sub=it.st==='live'?` · ${d.c.h===1?'1° tempo':'2° tempo'}, ${mmss((d.c.h-1)*2400+d.c.b[d.c.h-1])}`:'';
-    return `<div class="mc"><button class="mo" data-open="${esc(it.id)}"><span class="mt"><span>${jsy(okc(c.h,DEFCOL.h))}${esc(n('h'))}</span><b>${D.pts.h[0]}</b>–<b>${D.pts.a[0]}</b><span>${jsy(okc(c.a,DEFCOL.a))}${esc(n('a'))}</span>${st}</span><span class="ms">${fmtDate(it.at)}${sub}${it.vw&&it.vw.v?` · ${it.vw.v} ${it.vw.v===1?'visualizzazione':'visualizzazioni'} live`:''}${it.st==='live'?(roItem(it)?' · tocca per vedere':' · tocca per riprendere'):''}</span></button>${it.st==='done'?`<button class="mg" data-chart="${esc(it.id)}" aria-label="Grafici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Grafici</button>`:''}${roItem(it)?'':`<button class="mx" data-delm="${esc(it.id)}" aria-label="Elimina partita">×</button>`}</div>`};
+    return `<div class="mc"><button class="mo" data-open="${esc(it.id)}"><span class="mt"><span>${jsy(okc(c.h,DEFCOL.h))}${esc(n('h'))}</span><b>${D.pts.h[0]}</b>–<b>${D.pts.a[0]}</b><span>${jsy(okc(c.a,DEFCOL.a))}${esc(n('a'))}</span>${st}</span><span class="ms">${clubTag(it)}${fmtDate(it.at)}${sub}${it.vw&&it.vw.v?` · ${it.vw.v} ${it.vw.v===1?'visualizzazione':'visualizzazioni'} live`:''}${it.st==='live'?(roItem(it)?' · tocca per vedere':' · tocca per riprendere'):''}</span></button>${it.st==='done'?`<button class="mg" data-chart="${esc(it.id)}" aria-label="Grafici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Grafici</button>`:''}${roItem(it)?'':`<button class="mx" data-delm="${esc(it.id)}" aria-label="Elimina partita">×</button>`}</div>`};
   const live=its.filter(i=>i.st==='live'),done=its.filter(i=>i.st==='done');
   $('home').innerHTML=`<div class="hbar"><div class="hin"><div class="htop">${window.FB_CONFIG?`<button class="cb${FBUSER?'':' acc'}" data-a="alogin">${FBUSER?'Account'+badge():'Accedi'}</button>`:''}<button class="cb" data-a="hsettings">Menu</button></div><h1>Statistiche rugby</h1><p>Registra una partita in tempo reale e ritrovala qui con riepilogo ed esportazione.</p><button class="start" data-a="newm">Nuova partita</button></div></div>
-  <div class="hl"><div class="hin">${live.length?`<h2>In corso</h2><div class="mgrid">${live.map(card).join('')}</div>`:''}<h2>Partite salvate</h2>${done.length?`<div class="mgrid">${done.map(card).join('')}</div>`:'<p class="empty">Nessuna partita salvata. Quando ne concludi una la trovi qui.</p>'}</div></div>`;
+  <div class="hl"><div class="hin">${clubFilter()}${live.length?`<h2>In corso</h2><div class="mgrid">${live.map(card).join('')}</div>`:''}<h2>Partite salvate</h2>${done.length?`<div class="mgrid">${done.map(card).join('')}</div>`:'<p class="empty">Nessuna partita salvata. Quando ne concludi una la trovi qui.</p>'}</div></div>`;
 }
 
 let chf=0,chFrom='home',chRO=null;
@@ -1497,6 +1525,7 @@ function start(d){
     if(b.dataset.req)return pickClub(b.dataset.req);
     if(b.dataset.mkclub)return clubReqAct('mk',b.dataset.mkclub);
     if(b.dataset.rejclub)return clubReqAct('rej',b.dataset.rejclub);
+    if(b.dataset.hcl!==undefined){HCL=b.dataset.hcl;try{localStorage.setItem('rugbyStats.hcl',HCL)}catch(e){}renderHome();return}
     if(b.dataset.club)return clubSheet(b.dataset.club);
     for(const k of ['appr','rej','role','rmm','join'])if(b.dataset[k])return clubAct(k,b.dataset[k]);
     if(b.dataset.cs){chs=b.dataset.cs;try{localStorage.setItem('rugbyStats.chs',chs)}catch(e){}renderCharts();return}
