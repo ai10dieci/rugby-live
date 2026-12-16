@@ -846,6 +846,31 @@ function pdfReport(){
       y-=31}
     yc[ci]=y-12}
   y=Math.min(...yc);
+  // data table: every stat per half and total
+  const T0=rows(D,0),T1=rows(D,1),T2=rows(D,2);
+  if(T0.length){
+    const LW=165,CW=(W-2*M-LW)/6,cx=(ti,k)=>M+LW+(ti*3+k)*CW,TOT=[.945,.95,.96];
+    const isP=x=>/%$/.test(x[1]),mv=x=>isP(x)?[x[1],x[0]]:[x[0],x[1]];
+    const rh=(r,i)=>r.s?20:[r,T1[i],T2[i]].some(q=>q&&['h','a'].some(t=>mv(q[t])[1]))?25:18;
+    const tint=c=>c.map(v=>v+(1-v)*.78);
+    const ld=(r,t)=>r.h[2]!==r.a[2]&&r[t][2]>r[t==='h'?'a':'h'][2]&&!/^(Falli|Cartellini|Placcaggi mancati)/.test(r.l);
+    const head=()=>{
+      ['h','a'].forEach((t,ti)=>{const x0=cx(ti,0),mid=x0+CW*1.5,nmw=tw(fit(nm(t),11,1,CW*3-22),11,1);tbox(t,mid-(nmw+13)/2,y-1,9);text(fit(nm(t),11,1,CW*3-22),mid-(nmw+13)/2+13,y,11,{b:1});ln(x0+4,y-7,x0+CW*3-4,y-7,LINE,.8)});
+      y-=22;['h','a'].forEach((_,ti)=>{rect(cx(ti,2),y-5,CW,16,TOT);['1°T','2°T','Tot'].forEach((l,k)=>text(l,cx(ti,k)+CW-6,y,8,{b:1,c:MUTE,al:'r'}))});
+      y-=6;ln(M,y,W-M,y,LINE,.6);y-=4};
+    const tot=T0.reduce((a,r,i)=>a+rh(r,i),0)+80;
+    if(y-tot<M+24)newPage();else y-=10;
+    text('Tabella dei dati',M,y,16,{b:1});text('Ogni statistica per tempo e in totale. In evidenza chi ha fatto meglio.',M,y-14,9,{c:MUTE});y-=40;
+    head();
+    T0.forEach((r,i)=>{const h=rh(r,i);if(y-h<M+24){newPage();head()}
+      if(r.s){text(r.s,M+4,y-14,9,{b:1,c:MUTE});y-=h;ln(M,y,W-M,y,LINE,.5);return}
+      ['h','a'].forEach((t,ti)=>rect(cx(ti,2),y-h,CW,h,ld(r,t)?tint(TC[t]):TOT));
+      const ty=h>20?y-12:y-12.5;
+      text(fit(r.l,10,1,LW-10),M+4,y-h/2-3.5,10,{b:1});
+      ['h','a'].forEach((t,ti)=>[T1[i],T2[i],r].forEach((q,k)=>{const [a,b]=mv(q[t]),xr=cx(ti,k)+CW-6;
+        text(a,xr,ty,k===2?11:10,{b:1,al:'r'});if(b&&h>20)text(b,xr,ty-10,7,{c:MUTE,al:'r'})}));
+      y-=h;ln(M,y,W-M,y,LINE,.5)});
+  }
   // timeline
   const sorted=[...S.ev].filter(visEv).sort((a,b)=>a.h-b.h||a.e-b.e||a.id-b.id),run={h:0,a:0};
   if(sorted.length){
